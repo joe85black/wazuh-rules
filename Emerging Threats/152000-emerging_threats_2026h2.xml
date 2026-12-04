@@ -1,0 +1,554 @@
+<!--
+  Emerging Threats Ruleset, H2 2026 (rule IDs 152000-152499)
+  ===========================================================
+  Detections for exploits, malware and supply-chain compromises reported
+  between July and December 2026. The 2025 - mid-2026 set is in
+  150000-emerging_threats.xml (150000-150099, which is full).
+
+    - ScreenConnect host-client exploitation (CVE-2026-84869) and the rogue
+      "wclient_" ScreenConnect deployments that follow it
+    - AhsayCBS backup server RCE (CVE-2026-105133 / -105134) leading to a
+      Monero miner
+    - ChainDrop, a self-propagating npm worm (Mini Shai-Hulud variant, 400+
+      packages including keyv, flat-cache and cache-manager)
+    - LiteLLM 1.107.0 backdoored PyPI wheels, and the earlier TeamPCP LiteLLM
+      compromise
+    - SigmaHQ 2026 rules: Lynx ransomware, GoldenDMSA, Defender disabled via
+      SystemSettingsAdminFlows, ADSI user creation, offline-registry abuse
+      (LegacyHive), wildcard DNS services, Linux "Copy Fail" (CVE-2026-31431)
+    - Web exploitation: wp2shell (WordPress CVE-2026-63030 / -60137), RedTail
+      cryptominer, TeamCity CVE-2026-63077 web shells
+    - Zimbra SMTP / swatchdog command injection (CVE-2026-73570)
+    - Ransomware precursors from Huntress's Sep-Oct 2026 reporting (Akira,
+      Settra, rogue ScreenConnect)
+
+  Sources (also named above each rule):
+    - Huntress: CVE-2026-84869 ScreenConnect technician exploitation
+      https://www.huntress.com/blog/cve-2026-84869-screenconnect-technician-exploitation
+    - Huntress: AhsayCBS flaws exploited
+      https://www.huntress.com/blog/ahsaycbs-flaws-exploit
+    - Huntress adversary tactics, September and October 2026
+      https://www.huntress.com/threat-library/adversary-tactics/october-2026
+    - Microsoft: ChainDrop supply-chain compromise (2026-08-04)
+      https://www.microsoft.com/en-us/security/blog/2026/08/04/chaindrop-supply-chain-compromise-anatomy-self-propagating-worm
+    - StepSecurity: LiteLLM 1.107.0 compromised on PyPI (2026-10-21)
+      https://www.stepsecurity.io/blog/litellm-1-107-0-compromised-pypi-backdoored-wheels-credential-stealer
+    - Rapid7: TeamCity CVE-2026-63077
+      https://www.rapid7.com/blog/post/ra-unauthenticated-rce-in-jetbrains-teamcity-cve-2026-63077
+    - SigmaHQ rules and rules-emerging-threats (DRL 1.1), translated to Wazuh
+      fields. https://github.com/SigmaHQ/sigma
+
+  Telemetry:
+    - Windows: Sysmon events 1, 7, 11 and 22 (sysmon_event* groups).
+    - Linux: Sysmon for Linux (../Sysmon Linux, parents 200151 / 200155).
+    - Web: Wazuh's built-in access-log decoder (children of 31100).
+    - Zimbra: the MTA's syslog.
+
+  MITRE: <mitre> holds IDs that Wazuh 4.x's bundled ATT&CK resolves; the
+  current technique is in an attack.* group where it differs
+  (tools/mitre_compat.py).
+
+  Testing: python tools/test_emerging_threats.py, then wazuh-logtest.
+-->
+<group name="emerging_threats,emerging_threats_2026h2,">
+
+  <!-- ================================================================
+       ScreenConnect host-client exploitation, CVE-2026-84869 (KEV)
+       An attacker posing as a technician pushes a script through the
+       client's RunFile command, which installs a second, attacker-owned
+       ScreenConnect client under %LOCALAPPDATA%\wclient_<8 hex>.
+       Source: Huntress (CVE-2026-84869 technician exploitation)
+       ================================================================ -->
+
+  <rule id="152000" level="10">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\ScreenConnect\.WindowsClient\.exe$</field>
+    <field name="win.eventdata.parentCommandLine" type="pcre2">(?i)RunFile</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(cmd|powershell|pwsh|wscript|cscript)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\\+Temp\\+[^"\s]*\.(bat|cmd|ps1|vbs|js)\b</field>
+    <description>ScreenConnect client ran a script from Temp via RunFile: $(win.eventdata.commandLine) - verify the technician session (CVE-2026-84869 abuse pattern)</description>
+    <mitre>
+      <id>T1219</id>
+      <id>T1059</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>screenconnect,rmm,</group>
+  </rule>
+
+  <rule id="152001" level="14">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)msiexec(\.exe)?"?\s+(.*\s)?/a\s.*TARGETDIR=\S*wclient_[0-9a-f]{8}</field>
+    <description>Rogue ScreenConnect client unpacked into a wclient_ folder: $(win.eventdata.commandLine) (CVE-2026-84869 follow-on)</description>
+    <mitre>
+      <id>T1219</id>
+      <id>T1218.007</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>screenconnect,rmm,</group>
+  </rule>
+
+  <rule id="152002" level="14">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\wclient_[0-9a-f]{8}\\+(.*\\+)?WindowsUpdate\.WindowsClient\.exe$</field>
+    <description>Rogue ScreenConnect client disguised as WindowsUpdate.WindowsClient.exe running: $(win.eventdata.image) (CVE-2026-84869 follow-on)</description>
+    <mitre>
+      <id>T1219</id>
+      <id>T1036.005</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>screenconnect,rmm,</group>
+  </rule>
+
+  <rule id="152003" level="12">
+    <if_group>sysmon_event_22</if_group>
+    <field name="win.eventdata.queryName" type="pcre2">(?i)(^|\.)masterdarky\.com$</field>
+    <description>DNS query by $(win.eventdata.image) for $(win.eventdata.queryName), the relay used by rogue ScreenConnect clients after CVE-2026-84869</description>
+    <mitre>
+      <id>T1219</id>
+      <id>T1071.004</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>screenconnect,rmm,</group>
+  </rule>
+
+  <!-- ================================================================
+       AhsayCBS backup server RCE, CVE-2026-105133 / CVE-2026-105134 (KEV)
+       Post-exploitation from the cbssvc service: script download with curl,
+       certutil fetching the WinRing0 driver, an NSSM service posing as Edge
+       update, and an XMRig-style miner pointed at Kryptex.
+       Source: Huntress (AhsayCBS flaws exploited)
+       ================================================================ -->
+
+  <rule id="152005" level="13">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\cbssvcX(64|86)\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(cmd|powershell|pwsh|curl|certutil|bitsadmin|mshta|rundll32|regsvr32|wscript|cscript|whoami|net1?|sc|schtasks)\.exe$</field>
+    <description>AhsayCBS service spawned $(win.eventdata.image) - possible CVE-2026-105133/105134 exploitation: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1059</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>exploit,ahsaycbs,</group>
+  </rule>
+
+  <rule id="152006" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)WinRing0x64\.sys|xmr\.kryptex\.network|imagefiles-backup\.oss-ap-southeast-7\.aliyuncs\.com|\\+Temp\\+Taskgmr\.ps1</field>
+    <description>AhsayCBS intrusion tooling in a command line (miner driver, Kryptex pool or staging host): $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1496</id>
+      <id>T1105</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>exploit,ahsaycbs,cryptominer,</group>
+  </rule>
+
+  <!-- ================================================================
+       ChainDrop npm worm (Mini Shai-Hulud variant), August 2026
+       A preinstall hook runs `node setup.mjs`, which downloads bun into a
+       bun-dl-* temp folder, harvests cloud and GitHub tokens, and plants
+       setup.mjs in .claude/ and .vscode/ of every repo it can push to.
+       Source: Microsoft Threat Intelligence (2026-08-04)
+       ================================================================ -->
+
+  <rule id="152010" level="13">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\bun-dl-[^\\]*\\+(.*\\+)?bun\.exe$</field>
+    <description>bun runtime started from a bun-dl- staging folder: $(win.eventdata.image) - ChainDrop npm worm stage two</description>
+    <mitre>
+      <id>T1195.002</id>
+      <id>T1059.007</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>supply_chain,chaindrop,</group>
+  </rule>
+
+  <rule id="152011" level="13">
+    <if_sid>200151</if_sid>
+    <field name="eventdata.image" type="pcre2">/bun-dl-[^/]*/(.*/)?bun$</field>
+    <description>bun runtime started from a bun-dl- staging folder: $(eventdata.image) - ChainDrop npm worm stage two (Linux)</description>
+    <mitre>
+      <id>T1195.002</id>
+      <id>T1059.007</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>supply_chain,chaindrop,</group>
+  </rule>
+
+  <rule id="152012" level="13">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\bun\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\bgh(\.exe)?\s+auth\s+token|\bgcloud(\.cmd)?\s+config\s+config-helper|\baz(\.cmd)?\s+account\s+get-access-token|\bazd(\.exe)?\s+auth\s+token</field>
+    <description>bun spawned a cloud/GitHub token dump: $(win.eventdata.commandLine) - ChainDrop credential theft</description>
+    <mitre>
+      <id>T1552.001</id>
+      <id>T1195.002</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>supply_chain,chaindrop,credential_access,</group>
+  </rule>
+
+  <rule id="152013" level="13">
+    <if_sid>200151</if_sid>
+    <field name="eventdata.parentImage" type="pcre2">/bun$</field>
+    <field name="eventdata.commandLine" type="pcre2">\bgh\s+auth\s+token|\bgcloud\s+config\s+config-helper|\baz\s+account\s+get-access-token|\bazd\s+auth\s+token</field>
+    <description>bun spawned a cloud/GitHub token dump: $(eventdata.commandLine) - ChainDrop credential theft (Linux)</description>
+    <mitre>
+      <id>T1552.001</id>
+      <id>T1195.002</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>supply_chain,chaindrop,credential_access,</group>
+  </rule>
+
+  <rule id="152014" level="12">
+    <if_group>sysmon_event_11</if_group>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)\\+\.(claude|vscode)\\+setup\.mjs$|\\+Math_(Symbol|init)\.js$|\\+math_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.js$</field>
+    <description>ChainDrop npm worm artefact written: $(win.eventdata.targetFilename) by $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1195.002</id>
+      <id>T1080</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>supply_chain,chaindrop,</group>
+  </rule>
+
+  <rule id="152015" level="12">
+    <if_sid>200155</if_sid>
+    <field name="eventdata.targetFilename" type="pcre2">/\.(claude|vscode)/setup\.mjs$|/Math_(Symbol|init)\.js$|/math_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.js$</field>
+    <description>ChainDrop npm worm artefact written: $(eventdata.targetFilename) by $(eventdata.image) (Linux)</description>
+    <mitre>
+      <id>T1195.002</id>
+      <id>T1080</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>supply_chain,chaindrop,</group>
+  </rule>
+
+  <rule id="152016" level="13">
+    <if_group>sysmon_event_22</if_group>
+    <field name="win.eventdata.queryName" type="pcre2">(?i)(^|\.)(npm-cache\.com|pypi-get\.com|js-mirror\.com)$</field>
+    <description>DNS query by $(win.eventdata.image) for ChainDrop npm worm C2 $(win.eventdata.queryName)</description>
+    <mitre>
+      <id>T1195.002</id>
+      <id>T1071.004</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>supply_chain,chaindrop,</group>
+  </rule>
+
+  <!-- ================================================================
+       LiteLLM supply-chain compromises (PyPI)
+       1.107.0 (October 2026) drops a cook.pth startup hook into
+       site-packages and exfiltrates to www.litellm.dev. The March 2026
+       TeamPCP compromise installs a fake "sysmon" user service.
+       Sources: StepSecurity (2026-10-21); SigmaHQ
+       rules-emerging-threats/2026/TA/TeamPCP (DRL 1.1)
+       ================================================================ -->
+
+  <rule id="152020" level="13">
+    <if_group>sysmon_event_11</if_group>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)\\+site-packages\\+cook\.(pth|py)$</field>
+    <description>LiteLLM 1.107.0 backdoor file written: $(win.eventdata.targetFilename) by $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1195.002</id>
+      <id>T1546</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>supply_chain,litellm,</group>
+  </rule>
+
+  <rule id="152021" level="13">
+    <if_sid>200155</if_sid>
+    <field name="eventdata.targetFilename" type="pcre2">/site-packages/cook\.(pth|py)$|^/tmp/\.pc_once_|^/tmp/remote_code_loader\.lock$</field>
+    <description>LiteLLM 1.107.0 backdoor file written: $(eventdata.targetFilename) by $(eventdata.image) (Linux)</description>
+    <mitre>
+      <id>T1195.002</id>
+      <id>T1546</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>supply_chain,litellm,</group>
+  </rule>
+
+  <rule id="152022" level="12">
+    <if_group>sysmon_event_22</if_group>
+    <field name="win.eventdata.queryName" type="pcre2">(?i)^(www\.)?litellm\.dev$</field>
+    <description>DNS query by $(win.eventdata.image) for $(win.eventdata.queryName), the exfiltration host of the LiteLLM 1.107.0 backdoor (the real project uses litellm.ai)</description>
+    <mitre>
+      <id>T1195.002</id>
+      <id>T1041</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>supply_chain,litellm,</group>
+  </rule>
+
+  <!-- Sigma: file_event_lnx_teampcp_litellm_supply_chain_attack_indicators -->
+  <rule id="152023" level="13">
+    <if_sid>200155</if_sid>
+    <field name="eventdata.targetFilename" type="pcre2">/\.config/(sysmon/sysmon\.py|systemd/user/sysmon\.service)$</field>
+    <description>TeamPCP LiteLLM compromise: fake sysmon persistence written: $(eventdata.targetFilename) by $(eventdata.image)</description>
+    <mitre>
+      <id>T1195.002</id>
+      <id>T1543.002</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>supply_chain,litellm,</group>
+  </rule>
+
+  <!-- Sigma: proc_creation_lnx_teampcp_litellm_supply_chain_attack_indicators -->
+  <rule id="152024" level="14">
+    <if_sid>200151</if_sid>
+    <field name="eventdata.commandLine" type="pcre2">tpcp\.tar\.gz|payload\.enc.*session\.key\.enc|session\.key\.enc.*payload\.enc|models\.litellm\.cloud</field>
+    <description>TeamPCP LiteLLM compromise: data staging or exfiltration command: $(eventdata.commandLine)</description>
+    <mitre>
+      <id>T1195.002</id>
+      <id>T1560.001</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>supply_chain,litellm,</group>
+  </rule>
+
+  <!-- ================================================================
+       SigmaHQ 2026 Windows rules (DRL 1.1)
+       ================================================================ -->
+
+  <!-- Sigma: proc_creation_win_malware_lynx (a30c7711-1b6d-49eb-9925-a4b2c0e9f039) -->
+  <rule id="152030" level="14">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)^(?=.*\s--mode\s)(?=.*\sfast)(?=.*\s--noprint)</field>
+    <description>Lynx ransomware command line: $(win.eventdata.image) $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1486</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>ransomware,</group>
+  </rule>
+
+  <!-- Sigma: proc_creation_win_hktl_goldendmsa (c41ec561-872d-469b-847c-1653ad19b45d) -->
+  <rule id="152031" level="14">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\GoldenDMSA\.exe$</field>
+    <description>GoldenDMSA hacktool executed: $(win.eventdata.commandLine) - delegated MSA credential attack</description>
+    <mitre>
+      <id>T1558.003</id>
+      <id>T1098</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>hacktool,active_directory,</group>
+  </rule>
+
+  <rule id="152032" level="13">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)^(?=.*(wordlist|bruteforce))(?=.*\s-s\s)(?=.*S-1-5-21-)(?=.*\s-d\s)(?=.*\s-k\s)</field>
+    <description>GoldenDMSA-style dMSA brute-force arguments: $(win.eventdata.image) $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1558.003</id>
+      <id>T1110.001</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>hacktool,active_directory,</group>
+  </rule>
+
+  <!-- Sigma: proc_creation_win_systemsettingsadminflows_defender_disable (da92713f-ca2d-4fab-8320-098013d3f43a) -->
+  <rule id="152033" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\SystemSettingsAdminFlows\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)^(?=.*defender)(?:(?=.*(RTP |RealTimeProtection |DisableEnhancedNotifications ))(?=.*1)|(?=.*(SubmitSamplesConsent |SpyNetReporting |DisableCDPUserAuthPolicy ))(?=.*0))</field>
+    <description>Microsoft Defender protection turned off via SystemSettingsAdminFlows.exe: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>defense_impairment,attack.t1685,</group>
+  </rule>
+
+  <!-- Sigma: proc_creation_win_powershell_adsi_create_user (7c9fed65-039a-4055-8c23-fa763d94aff6) -->
+  <rule id="152034" level="10">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)^(?=.*\[ADSI\])(?=.*\.Create\(["']user)(?=.*(WinNT://|LDAP://))</field>
+    <description>User account created through ADSI on the PowerShell command line: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1136.001</id>
+      <id>T1136.002</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>account_creation,</group>
+  </rule>
+
+  <!-- Sigma: image_load_susp_offreg_dll_load (c9e5f013-4a6f-4d8c-9b0e-f7a4c3d26e95), LegacyHive -->
+  <rule id="152035" level="10">
+    <if_group>sysmon_event7</if_group>
+    <field name="win.eventdata.imageLoaded" type="pcre2">(?i)\\offreg\.dll$</field>
+    <field name="win.eventdata.image" type="pcre2" negate="yes">(?i)^C:\\+(Windows\\+(System32|SysWOW64|WinSxS)\\+|Program Files( \(x86\))?\\+|Users\\+[^\\]+\\+AppData\\+Local\\+Programs\\+|ProgramData\\+Microsoft\\+Windows Defender\\+Platform\\+.*\\MsMpEng\.exe$)</field>
+    <description>Offline registry library offreg.dll loaded by $(win.eventdata.image) - possible offline hive tampering (LegacyHive)</description>
+    <mitre>
+      <id>T1112</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>registry_tampering,</group>
+  </rule>
+
+  <!-- Sigma: file_event_win_susp_registry_hive_file_creation (a7f3c891-2e4d-4b6a-9f8c-d5e2a1b04c73), LegacyHive -->
+  <rule id="152036" level="12">
+    <if_group>sysmon_event_11</if_group>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)^(?!.*\\+AppData\\+Local\\+Microsoft\\+Windows\\+UsrClass\.dat$)(?!C:\\+Users\\+[^\\]+\\+NTUSER\.DAT$)(?!C:\\+Windows\\+(System32\\+config|SYSVOL|ServiceProfiles)\\+).*\\(UsrClass|NTUSER)\.dat$</field>
+    <description>User registry hive staged outside its profile: $(win.eventdata.targetFilename) by $(win.eventdata.image) (LegacyHive)</description>
+    <mitre>
+      <id>T1003</id>
+      <id>T1548</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>registry_tampering,credential_access,</group>
+  </rule>
+
+  <!-- Sigma: dns_query_win_wildcard_dns_service (4f8a1c2e-7d3b-4e5f-9a6c-0b1d2e3f4a5b). Audit signal. -->
+  <rule id="152037" level="6">
+    <if_group>sysmon_event_22</if_group>
+    <field name="win.eventdata.queryName" type="pcre2">(?i)\.(nip\.io|sslip\.io|xip\.io|1u\.ms|backname\.io|traefik\.me)$</field>
+    <description>DNS query by $(win.eventdata.image) to an IP-embedding wildcard DNS service: $(win.eventdata.queryName)</description>
+    <mitre>
+      <id>T1568</id>
+      <id>T1071.004</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>c2,</group>
+  </rule>
+
+  <!-- ================================================================
+       Linux: "Copy Fail" kernel LPE, CVE-2026-31431
+       Sigma: proc_creation_lnx_exploit_cve_2026_31431_copyfail
+       (474b415a-d917-4f3b-8c62-9e1a0d5f7b48)
+       ================================================================ -->
+
+  <rule id="152040" level="13">
+    <if_sid>200151</if_sid>
+    <field name="eventdata.image" type="pcre2">/(kmod|modprobe)$</field>
+    <field name="eventdata.commandLine" type="pcre2">crypto-authencesn\(</field>
+    <description>authencesn crypto module requested via $(eventdata.image): $(eventdata.commandLine) - possible Copy Fail (CVE-2026-31431) exploitation</description>
+    <mitre>
+      <id>T1068</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>exploit,linux,</group>
+  </rule>
+
+  <!-- ================================================================
+       Web exploitation (web server access logs, children of 31100)
+       ================================================================ -->
+
+  <!-- Sigma: web_exploit_cve_2026_63030_webshell_plugin_access (c9e6f412-3d50-4f7e-bf94-5b6c7d8e9f0a) -->
+  <rule id="152050" level="15">
+    <if_sid>31100</if_sid>
+    <url type="pcre2">/wp-content/plugins/wp2shell_[^?\s]*\?.</url>
+    <description>WordPress wp2shell web shell used: $(url) from $(srcip) (CVE-2026-63030 / CVE-2026-60137)</description>
+    <mitre>
+      <id>T1505.003</id>
+      <id>T1190</id>
+    </mitre>
+    <group>web_shell,wordpress,</group>
+  </rule>
+
+  <!-- Sigma: web_exploit_cve_2026_63030_wp2shell_tool_useragent (a7c4e2f9-1b38-4d5c-9e72-3f4a5b6c7d8e) -->
+  <rule id="152051" level="12">
+    <if_sid>31100</if_sid>
+    <match>"wp2shell"</match>
+    <description>wp2shell exploitation tool user agent from $(srcip): $(url) (WordPress CVE-2026-63030)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>web_attack,wordpress,</group>
+  </rule>
+
+  <!-- Sigma: web_malware_redtail_useragent (6fd25dd1-527b-47c8-baa4-2a0e77279c6f) -->
+  <rule id="152052" level="10">
+    <if_sid>31100</if_sid>
+    <match>"libredtail-http"</match>
+    <description>RedTail cryptominer user agent from $(srcip): $(url)</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1496</id>
+    </mitre>
+    <group>web_attack,cryptominer,</group>
+  </rule>
+
+  <rule id="152053" level="13">
+    <if_sid>31100</if_sid>
+    <url type="pcre2">(?i)\.jspws(\?|$)</url>
+    <description>Request for a .jspws file from $(srcip): $(url) - web shell dropped via TeamCity CVE-2026-63077</description>
+    <mitre>
+      <id>T1505.003</id>
+      <id>T1190</id>
+    </mitre>
+    <group>web_shell,teamcity,</group>
+  </rule>
+
+  <!-- ================================================================
+       Zimbra command injection, CVE-2026-73570 (KEV)
+       Based on SigmaHQ PR #6693 (open at the time of writing).
+       ================================================================ -->
+
+  <rule id="152055" level="13">
+    <match>Illegal address syntax from</match>
+    <regex type="pcre2">in RCPT command:.*(\$\(|`|\bcurl\b|\bwget\b|/tmp/)</regex>
+    <description>Zimbra MTA rejected an RCPT address carrying shell syntax - possible CVE-2026-73570 exploitation attempt</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1059.004</id>
+    </mitre>
+    <group>exploit,zimbra,</group>
+  </rule>
+
+  <rule id="152056" level="14">
+    <if_sid>200151</if_sid>
+    <field name="eventdata.parentCommandLine" type="pcre2">\.swatchdog_script</field>
+    <field name="eventdata.commandLine" type="pcre2">::zmServiceName\s+s\s+.{0,256}[;\x26|\x3c\x3e`$].{0,256}\sZIMBRA-MIB::zmServiceStatus</field>
+    <description>Zimbra swatchdog ran an snmptrap with injected shell syntax: $(eventdata.commandLine) (CVE-2026-73570)</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1059.004</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>exploit,zimbra,</group>
+  </rule>
+
+  <!-- ================================================================
+       Ransomware precursors (Huntress adversary tactics, Sep-Oct 2026)
+       ================================================================ -->
+
+  <rule id="152060" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)^C:\\+PerfLogs\\+(.*\\+)?procdump(64)?\.exe$</field>
+    <description>ProcDump run from C:\PerfLogs: $(win.eventdata.commandLine) - Akira credential-dumping pattern</description>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>ransomware_precursor,credential_access,</group>
+  </rule>
+
+  <rule id="152061" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(HideUL(_x64)?|HideCursor)\.exe$</field>
+    <description>UI-hiding helper $(win.eventdata.image) executed - pairs with rogue ScreenConnect sessions to hide the attacker from the user</description>
+    <mitre>
+      <id>T1564</id>
+      <id>T1219</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>ransomware_precursor,rmm,</group>
+  </rule>
+
+  <rule id="152062" level="14">
+    <if_group>sysmon_event_11</if_group>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)\.locked_wip$</field>
+    <description>File with the Settra ransomware .locked_wip extension written: $(win.eventdata.targetFilename) by $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1486</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>ransomware,</group>
+  </rule>
+
+</group>
