@@ -1662,7 +1662,7 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.006,technique_name=Block EDR via NRPT Rule$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-		  <id>T1562.001</id>
+		  <id>T1562.006</id>
 		</mitre>
 		<options>no_full_log</options>
 		<group>sysmon_event1,attack.t1685,</group>
@@ -1673,7 +1673,7 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.006,technique_name=Disable PowerShell ETW with logman$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-		  <id>T1562.001</id>
+		  <id>T1562.006</id>
 		</mitre>
 		<options>no_full_log</options>
 		<group>sysmon_event1,attack.t1685,</group>
@@ -6608,7 +6608,7 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562,technique_name=reg.exe Disable LSA Protection$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-		  <id>T1562.001</id>
+		  <id>T1562</id>
 		</mitre>
 		<options>no_full_log</options>
 		<group>sysmon_event1,attack.t1685,</group>

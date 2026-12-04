@@ -175,7 +175,8 @@ def main():
                             report.error(where, f"{tag} {parent} does not exist in the repo or Wazuh {wazuh_tag}")
             for tag in ("if_group", "if_matched_group"):
                 for el in rule.findall(tag):
-                    for grp in split_tokens(el.text):
+                    # Wazuh matches if_group with OS_Match, so "a|b" means a or b.
+                    for grp in (g for t in split_tokens(el.text) for g in t.split("|") if g):
                         if grp not in known_groups:
                             report.error(where, f"{tag} {grp!r} is not defined in the repo or Wazuh {wazuh_tag}")
 

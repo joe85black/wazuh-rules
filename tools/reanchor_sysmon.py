@@ -184,7 +184,10 @@ def main():
             stats[cls] += 1
             originals[rid] = rule.replace('name="win.eventdata.RuleName"', 'name="win.eventdata.ruleName"')
             if new_tid in techniques:
-                new_rule = re.sub(r"(<mitre>\s*<id>)[^<]*(</id>)", rf"\g<1>{new_tid}\g<2>", new_rule, count=1)
+                # Tag the RuleName's own technique when Wazuh can resolve it (it's
+                # usually more specific); mapper.apply() adds the attack.* successor.
+                tag = old_tid if old_tid in mapper.wazuh else new_tid
+                new_rule = re.sub(r"(<mitre>\s*<id>)[^<]*(</id>)", rf"\g<1>{tag}\g<2>", new_rule, count=1)
             base = condition_key(RULENAME_RE.sub("", new_rule))
             info[rid] = (cls, new_tid, base)
             rewritten[rid] = new_rule
@@ -216,7 +219,7 @@ def main():
             if rule_level(rewritten[rid]) > max(cover_levels):
                 # Upstream tuned this one higher than whatever covers it; keep
                 # its original pattern rather than silently lowering severity.
-                rewritten[rid] = re.sub(r"<id>(T[0-9.]+)</id>", lambda x: f"<id>{current_id(x.group(1), techniques)}</id>", originals[rid])
+                rewritten[rid] = originals[rid]
                 info[rid] = ("custom", tid, base)
                 stats["reanchored"] -= 1
                 stats["kept_higher_level"] += 1
@@ -231,8 +234,6 @@ def main():
             return m.group("lead") + rewritten.get(rid, m.group("rule")) + (m.group("trail") or "")
 
         new_text = RULE_RE.sub(substitute, text)
-        # Any remaining revoked/deprecated MITRE IDs (catch-all and custom rules).
-        new_text = re.sub(r"<id>(T[0-9.]+)</id>", lambda x: f"<id>{current_id(x.group(1), techniques)}</id>", new_text)
 
         pats = [fm.group("pat") for fm in RULENAME_RE.finditer(new_text)]
         state = defaultdict(int)

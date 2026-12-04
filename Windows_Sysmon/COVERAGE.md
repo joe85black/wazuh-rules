@@ -8,7 +8,7 @@ The rules in this folder match the `RuleName` that Sysmon writes into each event
 
 - **294** `ruleName` conditions match a rule name the pinned config emits.
 - **27** conditions use sysmon-modular technique IDs that the pinned config doesn't tag for that event type. They fire again if a future config does.
-- **694** conditions match descriptive names such as `Rubeus Pass-the-Ticket` that no public config emits. They come from SOCFortress's own Sysmon config and are kept unchanged. **With the sysmon-modular config they never fire.** Use a config that emits those names if you want them.
+- **710** conditions match descriptive names such as `Rubeus Pass-the-Ticket` that no public config emits. They come from SOCFortress's own Sysmon config and are kept unchanged. **With the sysmon-modular config they never fire.** Use a config that emits those names if you want them.
 
 Rules written for older sysmon-modular rule names are re-keyed on the technique ID (`^technique_id=<ID>,`), with revoked or deprecated ATT&CK IDs mapped to their current replacements. Re-run `tools/reanchor_sysmon.py` after bumping the pinned config or refreshing `tools/attack_techniques.json`.
 
@@ -22,13 +22,14 @@ Rules written for older sysmon-modular rule names are re-keyed on the technique 
 | `106101-MITRE_TECHNIQUES_FROM_SYSMON_EVENT7.xml` | ImageLoad | 15 | 11 | 1 | T1003, T1037.005, T1059.005, T1137.001 |
 | `109101-MITRE_TECHNIQUES_FROM_SYSMON_EVENT10.xml` | ProcessAccess | 5 | 0 | 7 | T1055.012, T1057 |
 | `110101-MITRE_TECHNIQUES_FROM_SYSMON_EVENT11.xml` | FileCreate | 11 | 0 | 0 | T1003, T1003.001, T1003.002, T1003.003, T1003.004, T1053.005, T1059.007, T1176.001, T1176.002, T1203, T1204.002, T1218.011, T1218.015, T1484.001, T1546, T1547.001, T1547.006, T1547.009, T1552.001, T1552.004, T1555.004, T1565.001, T1685 |
-| `111101-MITRE_TECHNIQUES_FROM_SYSMON_EVENT12.xml` | RegistryEvent | 38 | 2 | 1 | T1003.004, T1112, T1176.001, T1484.001, T1490, T1553.006, T1556.002, T1556.008, T1559.002 |
-| `112101-MITRE_TECHNIQUES_FROM_SYSMON_EVENT13.xml` | RegistryEvent | 39 | 11 | 1 | T1003.004, T1176.001, T1484.001, T1490, T1553.006, T1556.002, T1556.008, T1559.002 |
-| `113101-MITRE_TECHNIQUES_FROM_SYSMON_EVENT14.xml` | RegistryEvent | 38 | 1 | 1 | T1003.004, T1112, T1176.001, T1484.001, T1490, T1553.006, T1556.002, T1556.008, T1559.002 |
+| `111101-MITRE_TECHNIQUES_FROM_SYSMON_EVENT12.xml` | RegistryEvent | 38 | 3 | 1 | T1003.004, T1112, T1176.001, T1484.001, T1490, T1553.006, T1556.002, T1556.008, T1559.002 |
+| `112101-MITRE_TECHNIQUES_FROM_SYSMON_EVENT13.xml` | RegistryEvent | 39 | 12 | 1 | T1003.004, T1176.001, T1484.001, T1490, T1553.006, T1556.002, T1556.008, T1559.002 |
+| `113101-MITRE_TECHNIQUES_FROM_SYSMON_EVENT14.xml` | RegistryEvent | 38 | 2 | 1 | T1003.004, T1112, T1176.001, T1484.001, T1490, T1553.006, T1556.002, T1556.008, T1559.002 |
 | `114101-MITRE_TECHNIQUES_FROM_SYSMON_EVENT15.xml` | FileCreateStreamHash | 1 | 0 | 1 | T1003.001, T1189 |
 | `116101-MITRE_TECHNIQUES_FROM_SYSMON_EVENT17.xml` | PipeEvent | 6 | 0 | 0 | none |
 | `117101-MITRE_TECHNIQUES_FROM_SYSMON_EVENT18.xml` | PipeEvent | 6 | 0 | 0 | none |
 | `121101-MITRE_TECHNIQUES_FROM_SYSMON_EVENT22.xml` | DnsQuery | 0 | 0 | 0 | none |
 | `121201-MITRE_TECHNIQUES_FROM_SYSMON_EVENT6.xml` | DriverLoad | 0 | 0 | 0 | none |
+| `128101-MITRE_TECHNIQUES_FROM_SYSMON_EVENT29.xml` | None | 0 | 13 | 0 | none |
 
 Events whose technique has no dedicated rule still alert through the event's catch-all rule, but without a specific MITRE mapping.
