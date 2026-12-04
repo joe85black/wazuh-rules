@@ -126,10 +126,10 @@
   <field name="win.eventdata.ruleName">^technique_id=T1685,</field>
   <description>Sysmon - Event 14: RegistryEvent (Key and Value Rename) by $(win.eventdata.image)</description>
   <mitre>
-  <id>T1685</id>
+    <id>T1562.001</id>
   </mitre>
   <options>no_full_log</options>
-  <group>sysmon_event_14,</group>
+  <group>sysmon_event_14,attack.t1685,</group>
   </rule>
   <!-- Sysmon - Event 14: RegistryEvent (Key and Value Rename) by $(win.eventdata.image) -->
   <rule id="113113" level="3">
@@ -148,10 +148,10 @@
   <field name="win.eventdata.ruleName">^technique_id=T1685.001,</field>
   <description>Sysmon - Event 14: RegistryEvent (Key and Value Rename) by $(win.eventdata.image)</description>
   <mitre>
-  <id>T1685.001</id>
+    <id>T1562.002</id>
   </mitre>
   <options>no_full_log</options>
-  <group>sysmon_event_14,</group>
+  <group>sysmon_event_14,attack.t1685.001,</group>
   </rule>
   <!-- Sysmon - Event 14: RegistryEvent (Key and Value Rename) by $(win.eventdata.image) -->
   <rule id="113115" level="3">

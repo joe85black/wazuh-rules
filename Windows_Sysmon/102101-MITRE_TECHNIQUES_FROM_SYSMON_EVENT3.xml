@@ -358,10 +358,10 @@
 <field name="win.eventdata.ruleName">^technique_id=T1685,</field>
 <description>Sysmon - Event 3: Network connection by $(win.eventdata.image)</description>
 <mitre>
-<id>T1685</id>
+  <id>T1562.001</id>
 </mitre>
 <options>no_full_log</options>
-<group>sysmon_event3,</group>
+<group>sysmon_event3,attack.t1685,</group>
 </rule>
 <!-- Sysmon - Event 3: Network connection by $(win.eventdata.image) -->
 <rule id="102137" level="3">

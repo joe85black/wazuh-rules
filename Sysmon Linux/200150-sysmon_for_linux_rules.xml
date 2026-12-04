@@ -74,9 +74,9 @@
         <if_sid>200150</if_sid>
         <field name="system.eventID">^16$</field>
         <description>Sysmon - Event 16: Sysmon config state changed $(Event.EventData.Data.Configuration)</description>
-        <group>sysmon_event_16</group>
+        <group>sysmon_event_16,attack.t1685,</group>
         <mitre>
-         <id>T1685</id>
+          <id>T1562.001</id>
         </mitre>
         <options>no_full_log</options>
     </rule>

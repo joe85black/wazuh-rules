@@ -126,10 +126,10 @@
 <field name="win.eventdata.ruleName">^technique_id=T1685,</field>
 <description>Sysmon - Event 13: RegistryEvent (Value Set) by $(win.eventdata.image)</description>
 <mitre>
-<id>T1685</id>
+  <id>T1562.001</id>
 </mitre>
 <options>no_full_log</options>
-<group>sysmon_event_13,</group>
+<group>sysmon_event_13,attack.t1685,</group>
 </rule>
 <!-- Sysmon - Event 13: RegistryEvent (Value Set) by $(win.eventdata.image) -->
 <rule id="112113" level="3">
@@ -148,10 +148,10 @@
 <field name="win.eventdata.ruleName">^technique_id=T1685.001,</field>
 <description>Sysmon - Event 13: RegistryEvent (Value Set) by $(win.eventdata.image)</description>
 <mitre>
-<id>T1685.001</id>
+  <id>T1562.002</id>
 </mitre>
 <options>no_full_log</options>
-<group>sysmon_event_13,</group>
+<group>sysmon_event_13,attack.t1685.001,</group>
 </rule>
 <!-- Sysmon - Event 13: RegistryEvent (Value Set) by $(win.eventdata.image) -->
 <rule id="112115" level="3">
@@ -504,10 +504,10 @@
   <field name="win.eventdata.details" type="pcre2">(?i)DWORD\s*\(0x0+\)</field>
   <description>Suspicious registry modification detected: Disabling command line auditing (T1562.003 - Impair Command History Logging) via $(win.eventdata.targetObject) with value $(win.eventdata.details).</description>
   <mitre>
-    <id>T1690</id>
+    <id>T1562.003</id>
   </mitre>
   <options>no_full_log</options>
-  <group>sysmon_event_13,</group>
+  <group>sysmon_event_13,attack.t1690,</group>
 </rule>
 <rule id="112150" level="10">
   <if_sid>61615</if_sid>

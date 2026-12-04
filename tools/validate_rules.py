@@ -8,7 +8,10 @@ Checks (errors fail the run, warnings are reported only):
   error   level is 0-16 and every rule has a description
   error   if_sid / if_matched_sid parents exist in the repo or in Wazuh's ruleset
   error   if_group / if_matched_group groups exist in the repo or in Wazuh's ruleset
-  error   <mitre><id> values are current ATT&CK Enterprise techniques
+  error   <mitre><id> values resolve in the ATT&CK snapshot Wazuh bundles, and an
+          ID that current ATT&CK has revoked is paired with an attack.tNNNN
+          group naming its successor (see tools/mitre_compat.py)
+  error   attack.tNNNN groups name active, current ATT&CK techniques
   error   win.eventdata / win.system field names use Wazuh's camelCase
   error   <list> references point to a list shipped in the repo or a Wazuh default list
   error   outer <group name="..."> values end with a comma
@@ -28,6 +31,8 @@ from collections import defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from mitre_compat import ATTACK_GROUP_RE, attack_group, current_id  # noqa: E402
 ROOT = HERE.parent
 
 # Lists that ship with a default Wazuh manager install (etc/lists/...).
@@ -57,7 +62,8 @@ class Report:
 def load_reference():
     wazuh = json.loads((HERE / "wazuh_builtin_ruleset.json").read_text(encoding="utf-8"))
     attack = json.loads((HERE / "attack_techniques.json").read_text(encoding="utf-8"))
-    return set(wazuh["rule_ids"]), set(wazuh["groups"]), attack["techniques"], wazuh["wazuh_tag"]
+    return (set(wazuh["rule_ids"]), set(wazuh["groups"]), attack["techniques"], wazuh["wazuh_tag"],
+            set(wazuh.get("mitre_technique_ids", [])))
 
 
 def rule_files():
@@ -108,7 +114,7 @@ def main():
     ap.add_argument("--quiet", action="store_true", help="only print errors and the summary")
     args = ap.parse_args()
 
-    builtin_ids, builtin_groups, techniques, wazuh_tag = load_reference()
+    builtin_ids, builtin_groups, techniques, wazuh_tag, wazuh_mitre = load_reference()
     report = Report()
     rules = []  # (rel, rule_element, outer_group_name)
     repo_groups = set()
@@ -171,15 +177,27 @@ def main():
                         if grp not in known_groups:
                             report.error(where, f"{tag} {grp!r} is not defined in the repo or Wazuh {wazuh_tag}")
 
+            rule_groups = {t for g in rule.findall("group") for t in split_tokens(g.text)}
             for mid in rule.findall("mitre/id"):
                 tid = (mid.text or "").strip()
                 tech = techniques.get(tid)
                 if tech is None:
                     report.error(where, f"MITRE id {tid!r} is not an ATT&CK Enterprise technique")
-                elif tech["status"] != "active":
-                    repl = tech.get("replaced_by")
-                    hint = f" (use {repl})" if repl else ""
-                    report.error(where, f"MITRE id {tid} is {tech['status']}{hint}")
+                    continue
+                if wazuh_mitre and tid not in wazuh_mitre:
+                    report.error(where, f"MITRE id {tid} is unknown to Wazuh {wazuh_tag}'s bundled ATT&CK; "
+                                        "run tools/update_mitre_ids.py")
+                if tech["status"] != "active":
+                    successor = attack_group(current_id(tid, techniques))
+                    if successor not in rule_groups:
+                        report.error(where, f"MITRE id {tid} is {tech['status']} in current ATT&CK; "
+                                            f"add group {successor} (tools/update_mitre_ids.py does this)")
+            for grp in rule_groups:
+                m = ATTACK_GROUP_RE.match(grp)
+                if m:
+                    tech = techniques.get(m.group(1).upper())
+                    if tech is None or tech["status"] != "active":
+                        report.error(where, f"group {grp} is not an active ATT&CK technique")
 
             for field in rule.findall("field"):
                 fname = field.get("name", "")

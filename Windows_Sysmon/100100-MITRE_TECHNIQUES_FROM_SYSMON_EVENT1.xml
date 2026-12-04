@@ -73,10 +73,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1685,</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685</id>
+		  <id>T1562.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,windows_sysmon_event1,</group>
+		<group>sysmon_event1,windows_sysmon_event1,attack.t1685,</group>
 	</rule>
 	<rule id="100108" level="3">
 		<if_sid>100100</if_sid>
@@ -848,10 +848,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1685,</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685</id>
+		  <id>T1562.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685,</group>
 	</rule>
 	
 	<rule id="100530" level="3">
@@ -1272,10 +1272,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1089,technique_name=Disabling Security Tools$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685</id>
+		  <id>T1562.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685,</group>
 	</rule>
 	
 	<rule id="100602" level="10">
@@ -1594,10 +1594,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1070.001,technique_name=VBA Clear Logs$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685.005</id>
+		  <id>T1070.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685.005,</group>
 	</rule>
 	
 	<rule id="100649" level="10">
@@ -1605,10 +1605,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1070.001,technique_name=Remove Logs PowerShell$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685.005</id>
+		  <id>T1070.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685.005,</group>
 	</rule>
 	
 	<rule id="100650" level="10">
@@ -1616,10 +1616,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1070.001,technique_name=Clear Logs via PowerShell$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685.005</id>
+		  <id>T1070.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685.005,</group>
 	</rule>
 	
 
@@ -1662,10 +1662,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.006,technique_name=Block EDR via NRPT Rule$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685</id>
+		  <id>T1562.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685,</group>
 	</rule>
 	
 	<rule id="100656" level="10">
@@ -1673,10 +1673,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.006,technique_name=Disable PowerShell ETW with logman$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685</id>
+		  <id>T1562.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685,</group>
 	</rule>
 	
 	<rule id="100657" level="10">
@@ -2257,10 +2257,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1059.010,technique_name=Compiled AutoHotKey Executable$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1059.010</id>
+		  <id>T1059</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>syon_event1,</group>
+		<group>syon_event1,attack.t1059.010,</group>
 	</rule>
 	
 	<rule id="100711" level="10">
@@ -2268,10 +2268,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1059.010,technique_name=AutoIT Script Execution$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1059.010</id>
+		  <id>T1059</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1059.010,</group>
 	</rule>
 	
 	<rule id="100712" level="10">
@@ -2279,10 +2279,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1059.010,technique_name=AutoHotKey Execution$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1059.010</id>
+		  <id>T1059</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1059.010,</group>
 	</rule>
 	
 	<rule id="100713" level="10">
@@ -2290,10 +2290,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1059.010,technique_name=Python Script Execution$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1059.010</id>
+		  <id>T1059</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1059.010,</group>
 	</rule>
 	
 	<rule id="100714" level="10">
@@ -2301,10 +2301,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1059.010,technique_name=AutoIt Script Execution$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1059.010</id>
+		  <id>T1059</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1059.010,</group>
 	</rule>
 	
 	<rule id="100715" level="10">
@@ -2312,10 +2312,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1059.010,technique_name=CScript Execution$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1059.010</id>
+		  <id>T1059</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1059.010,</group>
 	</rule>
 	
 	<rule id="100716" level="10">
@@ -2323,10 +2323,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1059.010,technique_name=WScript Execution$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1059.010</id>
+		  <id>T1059</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1059.010,</group>
 	</rule>
 	
 	<rule id="100717" level="10">
@@ -2334,10 +2334,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1059.010,technique_name=CMD Execution of Built-in Tools$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1059.010</id>
+		  <id>T1059</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1059.010,</group>
 	</rule>
 	
 	<rule id="100718" level="10">
@@ -2345,10 +2345,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1059.010,technique_name=PowerShell Obfuscated Execution$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1059.010</id>
+		  <id>T1059</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1059.010,</group>
 	</rule>
 	
 	<rule id="100719" level="10">
@@ -2356,10 +2356,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1059.010,technique_name=Command and Scripting Interpreter: PowerShell$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1059.010</id>
+		  <id>T1059</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1059.010,</group>
 	</rule>
 	
 	<rule id="100720" level="10">
@@ -3566,10 +3566,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1016.002,technique_name=netsh wlan profile dump$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1016.002</id>
+		  <id>T1016</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1016.002,</group>
 	</rule>
 	
 	<rule id="100830" level="10">
@@ -4896,22 +4896,16 @@
 		<if_sid>61603</if_sid>
 		<field name="win.eventdata.ruleName">^technique_id=T1654,technique_name=Wevtutil Log Enumeration$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
-		<mitre>
-			<id>T1654</id>
-		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1654,</group>
 	</rule>
 	
 	<rule id="100951" level="10">
 		<if_sid>61603</if_sid>
 		<field name="win.eventdata.ruleName">^technique_id=T1654,technique_name=PowerShell Get-EventLog Enumeration$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
-		<mitre>
-			<id>T1654</id>
-		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1654,</group>
 	</rule>
 	
 	<rule id="100952" level="10">
@@ -6437,10 +6431,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.009,technique_name=Safe Mode via bcdedit$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1688</id>
+		  <id>T1562.009</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1688,</group>
 	</rule>
 	
 	<rule id="101091" level="10">
@@ -6614,10 +6608,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562,technique_name=reg.exe Disable LSA Protection$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685</id>
+		  <id>T1562.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685,</group>
 	</rule>
 	
 	<rule id="101108" level="10">
@@ -6658,10 +6652,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.002,technique_name=Use of Phant0m Script$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685.001</id>
+		  <id>T1562.002</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685.001,</group>
 	</rule>
 	
 	<rule id="101112" level="10">
@@ -6669,10 +6663,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.002,technique_name=Stop EventLog Service$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685.001</id>
+		  <id>T1562.002</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685.001,</group>
 	</rule>
 	
 	<rule id="101113" level="10">
@@ -6680,10 +6674,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.002,technique_name=Disable EventLog Service$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685.001</id>
+		  <id>T1562.002</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685.001,</group>
 	</rule>
 	
 	<rule id="101114" level="10">
@@ -6691,10 +6685,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.002,technique_name=Disable Logging with wevtutil$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685.001</id>
+		  <id>T1562.002</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685.001,</group>
 	</rule>
 	
 	<rule id="101115" level="10">
@@ -6702,10 +6696,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.002,technique_name=Disable Logging Tools$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685.001</id>
+		  <id>T1562.002</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685.001,</group>
 	</rule>
 	
 	<rule id="101116" level="10">
@@ -6713,10 +6707,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.004,technique_name=PowerShell Add Firewall Rule$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1686</id>
+		  <id>T1562.004</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1686,</group>
 	</rule>
 	
 	<rule id="101117" level="10">
@@ -6724,10 +6718,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.004,technique_name=netsh add firewall rule$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1686</id>
+		  <id>T1562.004</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1686,</group>
 	</rule>
 	
 	<rule id="101118" level="10">
@@ -6735,10 +6729,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.004,technique_name=netsh enable SMB/RDP$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1686</id>
+		  <id>T1562.004</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1686,</group>
 	</rule>
 	
 	<rule id="101119" level="10">
@@ -6746,10 +6740,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.004,technique_name=netsh disable firewall$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1686</id>
+		  <id>T1562.004</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1686,</group>
 	</rule>
 	
 	<rule id="101120" level="10">
@@ -6867,10 +6861,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.010,technique_name=PowerShell v2 with Suspicious Command$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1689</id>
+		  <id>T1562.010</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1689,</group>
 	</rule>
 	
 	<rule id="101132" level="10">
@@ -6878,10 +6872,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.010,technique_name=PowerShell Version 2 Execution$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1689</id>
+		  <id>T1562.010</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1689,</group>
 	</rule>
 	
 	<rule id="101133" level="10">
@@ -6889,10 +6883,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.010,technique_name=PowerShell AMSI/Logging Bypass Keywords$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1689</id>
+		  <id>T1562.010</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1689,</group>
 	</rule>
 	
 	<rule id="101134" level="10">
@@ -6900,10 +6894,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.001,technique_name=AMSI Bypass via PowerShell$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685</id>
+		  <id>T1562.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685,</group>
 	</rule>
 	
 	<rule id="101135" level="10">
@@ -6911,10 +6905,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.001,technique_name=Registry tampering via reg.exe$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685</id>
+		  <id>T1562.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685,</group>
 	</rule>
 	
 	<rule id="101136" level="10">
@@ -6922,10 +6916,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.001,technique_name=Disable Defender via DISM or OptionalFeature$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685</id>
+		  <id>T1562.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685,</group>
 	</rule>
 	
 	<rule id="101137" level="10">
@@ -6933,10 +6927,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.001,technique_name=Disable Defender via MpCmdRun.exe$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685</id>
+		  <id>T1562.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685,</group>
 	</rule>
 	
 	<rule id="101138" level="10">
@@ -6944,10 +6938,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.001,technique_name=Uninstall Sysmon$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685</id>
+		  <id>T1562.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685,</group>
 	</rule>
 	
 	<rule id="101139" level="10">
@@ -6955,10 +6949,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.001,technique_name=Disable Defender via sc.exe$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685</id>
+		  <id>T1562.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685,</group>
 	</rule>
 	
 	<rule id="101140" level="10">
@@ -6966,10 +6960,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.001,technique_name=Disable Windows Defender (PowerShell)$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685</id>
+		  <id>T1562.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685,</group>
 	</rule>
 	
 	<rule id="101141" level="10">
@@ -6977,10 +6971,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1562.001,technique_name=Delete Defender Scheduled Tasks$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685</id>
+		  <id>T1562.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685,</group>
 	</rule>
 	
 	<rule id="101142" level="10">
@@ -8613,10 +8607,10 @@
 		<field name="win.eventdata.ruleName">^technique_id=T1070.001,technique_name=Clear Event Logs via wevtutil$</field>
 		<description>Sysmon - Event 1: Process creation $(win.eventdata.description)</description>
 		<mitre>
-			<id>T1685.005</id>
+		  <id>T1070.001</id>
 		</mitre>
 		<options>no_full_log</options>
-		<group>sysmon_event1,</group>
+		<group>sysmon_event1,attack.t1685.005,</group>
 	</rule>
 		
 	<rule id="100401" level="10">

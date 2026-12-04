@@ -71,11 +71,11 @@
     <field name="win.eventdata.commandLine" type="pcre2">(?i)(iwr|irm|iex|invoke-webrequest|invoke-restmethod|downloadstring|frombase64string|curl(\.exe)?\s).*(http|\-enc)|http[s]?://\S+.*\|\s*(iex|invoke-expression)</field>
     <description>Possible ClickFix: explorer.exe spawned $(win.eventdata.image) with a download cradle - user likely pasted an attacker-supplied command (Win+R / address-bar lure)</description>
     <mitre>
-      <id>T1204.004</id>
+      <id>T1204</id>
       <id>T1059.001</id>
     </mitre>
     <options>no_full_log</options>
-    <group>clickfix,</group>
+    <group>clickfix,attack.t1204.004,</group>
   </rule>
 
   <rule id="150001" level="12">
@@ -84,11 +84,11 @@
     <field name="win.eventdata.details" type="pcre2">(?i)(powershell|pwsh|mshta|cmd\s*/c|curl\s|bitsadmin|msiexec).*http|(\-enc|\-e\s|\-ec\s)[A-Za-z0-9+/=]{20,}</field>
     <description>Possible ClickFix: Win+R history (RunMRU) contains a scripted download/encoded command - evidence of a paste-and-run lure</description>
     <mitre>
-      <id>T1204.004</id>
+      <id>T1204</id>
       <id>T1059</id>
     </mitre>
     <options>no_full_log</options>
-    <group>clickfix,</group>
+    <group>clickfix,attack.t1204.004,</group>
   </rule>
 
   <rule id="150002" level="15">
@@ -96,10 +96,10 @@
     <field name="win.eventdata.commandLine" type="pcre2">(?i)(not a robot|verification id|verify you are human|cloudflare verification|press enter to continue|captcha)</field>
     <description>ClickFix high-confidence marker: process command line contains fake-CAPTCHA verification text ($(win.eventdata.image))</description>
     <mitre>
-      <id>T1204.004</id>
+      <id>T1204</id>
     </mitre>
     <options>no_full_log</options>
-    <group>clickfix,</group>
+    <group>clickfix,attack.t1204.004,</group>
   </rule>
 
   <rule id="150003" level="12">
@@ -225,10 +225,10 @@
     <description>Driver loaded with a non-valid signature status ($(win.eventdata.imageLoaded)) - possible BYOVD (bring-your-own-vulnerable-driver) staging</description>
     <mitre>
       <id>T1068</id>
-      <id>T1685</id>
+      <id>T1562.001</id>
     </mitre>
     <options>no_full_log</options>
-    <group>byovd,</group>
+    <group>byovd,attack.t1685,</group>
   </rule>
 
   <rule id="150041" level="13">
@@ -236,10 +236,10 @@
     <field name="win.eventdata.commandLine" type="pcre2">(?i)\b(sc(\.exe)?\s+(stop|delete|config)|net(\.exe)?\s+stop|taskkill).*(windefend|sense\b|wdnissvc|sentinel|csagent|csfalcon|falcon|cylance|cbdefense|mbamservice|sophos)</field>
     <description>Attempt to stop or delete an EDR/AV service ($(win.eventdata.commandLine)) - classic EDR-killer step before payload deployment</description>
     <mitre>
-      <id>T1685</id>
+      <id>T1562.001</id>
     </mitre>
     <options>no_full_log</options>
-    <group>edr_killer,</group>
+    <group>edr_killer,attack.t1685,</group>
   </rule>
 
   <!-- ================================================================
@@ -447,10 +447,10 @@
     <description>RedSun exploit named pipe \REDSUN created by $(win.eventdata.image)</description>
     <mitre>
       <id>T1055</id>
-      <id>T1685</id>
+      <id>T1562.001</id>
     </mitre>
     <options>no_full_log</options>
-    <group>exploit,</group>
+    <group>exploit,attack.t1685,</group>
   </rule>
 
   <!-- SigmaHQ: proc_creation_win_redsun_conhost_via_tiering_engine (stage 1) -->

@@ -5,10 +5,10 @@
   <field name="win.eventdata.ruleName">^technique_id=T1685,</field>
   <description>Sysmon - Event 15: FileCreateStreamHash by $(win.eventdata.image)</description>
   <mitre>
-  <id>T1685</id>
+    <id>T1562.001</id>
   </mitre>
   <options>no_full_log</options>
-  <group>sysmon_event_15,</group>
+  <group>sysmon_event_15,attack.t1685,</group>
   </rule>
   <!-- Sysmon - Event 15: FileCreateStreamHash by $(win.eventdata.image) -->
   <rule id="114102" level="3">

@@ -5,7 +5,8 @@ Writes two compact JSON files next to this script:
 
   wazuh_builtin_ruleset.json  - rule IDs and group names shipped with a pinned
                                 Wazuh release (used to resolve if_sid/if_group
-                                parents that live outside this repo).
+                                parents that live outside this repo), plus the
+                                ATT&CK technique IDs that release can resolve.
   attack_techniques.json      - every MITRE ATT&CK Enterprise technique ID with
                                 its name, status (active/revoked/deprecated) and
                                 the technique it was revoked in favour of.
@@ -18,7 +19,7 @@ Writes two compact JSON files next to this script:
 All files are committed so validation runs offline and deterministically.
 Re-run this script when bumping the Wazuh version or ATT&CK release:
 
-    python tools/refresh_reference_data.py --wazuh-tag v4.14.8
+    python tools/refresh_reference_data.py --wazuh-tag v4.14.11
 """
 import argparse
 import json
@@ -33,6 +34,7 @@ HERE = Path(__file__).resolve().parent
 ATTACK_URL = "https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/enterprise-attack.json"
 WAZUH_API = "https://api.github.com/repos/wazuh/wazuh/contents/ruleset/rules?ref={tag}"
 WAZUH_RAW = "https://raw.githubusercontent.com/wazuh/wazuh/{tag}/ruleset/rules/{name}"
+WAZUH_MITRE = "https://raw.githubusercontent.com/wazuh/wazuh/{tag}/ruleset/mitre/enterprise-attack.json"
 
 
 def fetch(url):
@@ -52,7 +54,16 @@ def build_wazuh(tag):
         ids.update(int(i) for i in re.findall(r'<rule\s+id="(\d+)"', text))
         for g in re.findall(r'<group\s+name="([^"]*)"', text) + re.findall(r"<group>([^<]*)</group>", text):
             groups.update(t.strip() for t in g.split(",") if t.strip())
-    return {"wazuh_tag": tag, "rule_ids": sorted(ids), "groups": sorted(groups)}
+    # analysisd resolves <mitre><id> against this bundled ATT&CK snapshot only.
+    bundle = json.loads(fetch(WAZUH_MITRE.format(tag=tag)))
+    mitre = set()
+    for o in bundle["objects"]:
+        if o["type"] != "attack-pattern" or o.get("revoked") or o.get("x_mitre_deprecated"):
+            continue
+        mitre.update(r["external_id"] for r in o.get("external_references", []) if r.get("source_name") == "mitre-attack")
+    modified = max((o.get("modified", "") for o in bundle["objects"]), default="")
+    return {"wazuh_tag": tag, "rule_ids": sorted(ids), "groups": sorted(groups),
+            "mitre_snapshot_modified": modified, "mitre_technique_ids": sorted(mitre)}
 
 
 def build_attack():
@@ -114,7 +125,7 @@ def build_sysmon_names():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--wazuh-tag", default="v4.14.8")
+    ap.add_argument("--wazuh-tag", default="v4.14.11")
     ap.add_argument("--skip-wazuh", action="store_true")
     ap.add_argument("--skip-attack", action="store_true")
     ap.add_argument("--skip-sysmon", action="store_true")

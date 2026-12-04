@@ -126,10 +126,10 @@
 <field name="win.eventdata.ruleName">^technique_id=T1685,</field>
 <description>Sysmon - Event 12: RegistryEvent (Object create and delete) by $(win.eventdata.image)</description>
 <mitre>
-<id>T1685</id>
+  <id>T1562.001</id>
 </mitre>
 <options>no_full_log</options>
-<group>sysmon_event_12,</group>
+<group>sysmon_event_12,attack.t1685,</group>
 </rule>
 <!-- Sysmon - Event 12: RegistryEvent (Object create and delete) by $(win.eventdata.image) -->
 <rule id="111113" level="3">
@@ -148,10 +148,10 @@
 <field name="win.eventdata.ruleName">^technique_id=T1685.001,</field>
 <description>Sysmon - Event 12: RegistryEvent (Object create and delete) by $(win.eventdata.image)</description>
 <mitre>
-<id>T1685.001</id>
+  <id>T1562.002</id>
 </mitre>
 <options>no_full_log</options>
-<group>sysmon_event_12,</group>
+<group>sysmon_event_12,attack.t1685.001,</group>
 </rule>
 <!-- Sysmon - Event 12: RegistryEvent (Object create and delete) by $(win.eventdata.image) -->
 <rule id="111115" level="3">
@@ -461,10 +461,10 @@
     <field name="win.eventdata.user" type="pcre2" >NT AUTHORITY\\\\SYSTEM</field>
     <description>Windows defender service $(win.eventdata.user) has been deleted on $(win.system.computer). Possible Ransomware Activity.</description>
     <mitre>
-      <id>T1685</id>
+      <id>T1562.001</id>
     </mitre>
     <options>no_full_log</options>
-<group>sysmon_event_12,</group>
+<group>sysmon_event_12,attack.t1685,</group>
   </rule>
   <rule id="111144" level="10" ignore="10">
     <if_group>sysmon_event_12</if_group>
@@ -472,10 +472,10 @@
     <field name="win.eventdata.eventType" type="pcre2" >^CreateKey$</field>
     <description>Multiple Registry Keys created in Event Viewer on $(win.system.computer). Possible Ransomware Activity.</description>
     <mitre>
-      <id>T1685.005</id>
+      <id>T1070.001</id>
     </mitre>
     <options>no_full_log</options>
-<group>sysmon_event_12,</group>
+<group>sysmon_event_12,attack.t1685.005,</group>
   </rule>
 <rule id="111145" level="10">
   <field name="win.eventdata.targetObject" type="pcre2">(?i)\\\\Explorer\\\\FileExts</field>

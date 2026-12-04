@@ -107,9 +107,9 @@
   <field name="audit.execve.a2">nat</field>
   <description>All TCP traffic on particular port from attacker is routed to different port. ex. '/sbin/iptables -t nat -D PREROUTING -p tcp -s 192.168.1.1 --dport 22 -j REDIRECT --to-ports 42392'.</description>
   <mitre>
-    <id>T1685</id>
+    <id>T1562.001</id>
   </mitre>
-  <group>execve,</group>
+  <group>execve,attack.t1685,</group>
   </rule>
   
   <rule id="200127" level="12">
@@ -117,9 +117,9 @@
   <match>--to-ports 42|--to-ports 43</match>
   <description>All TCP traffic on particular port from attacker is routed to different port. ex. '/sbin/iptables -t nat -D PREROUTING -p tcp -s 192.168.1.1 --dport 22 -j REDIRECT --to-ports 42392'.</description>
   <mitre>
-    <id>T1685</id>
+    <id>T1562.001</id>
   </mitre>
-  <group>execve,</group>
+  <group>execve,attack.t1685,</group>
   </rule>
   
   <!-- https://github.com/SigmaHQ/sigma/blob/master/rules/linux/auditd/lnx_auditd_capabilities_discovery.yml -->
@@ -348,9 +348,9 @@
   <field name="audit.unit">firewalld|iptables|ufw</field>
   <description>Detects disabling of system firewalls which could be used by adversaries to bypass controls that limit usage of the network.</description>
   <mitre>
-    <id>T1685</id>
+    <id>T1562.001</id>
   </mitre>
-  <group>user_and_cred,</group>
+  <group>user_and_cred,attack.t1685,</group>
   </rule>
   
   <!-- https://github.com/SigmaHQ/sigma/blob/master/rules/linux/auditd/lnx_auditd_file_or_folder_permissions.yml -->
@@ -450,9 +450,9 @@
   <field name="audit.directory.name">/etc/syslog.conf|/etc/rsyslog.conf|/etc/syslog-ng/syslog-ng.conf</field>
   <description>Detect changes of syslog daemons configuration files.</description>
   <mitre>
-    <id>T1685</id>
+    <id>T1562.001</id>
   </mitre>
-  <group>path,</group>
+  <group>path,attack.t1685,</group>
   </rule>
   
   <!-- https://github.com/SigmaHQ/sigma/blob/master/rules/linux/auditd/lnx_auditd_masquerading_crond.yml -->

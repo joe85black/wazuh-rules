@@ -286,7 +286,10 @@
     <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)AmsiBypass</field>
     <options>no_full_log</options>
     <description>Powershell script: AMSI bypass attempt detected</description>
-    <mitre><id>T1685</id></mitre>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <group>attack.t1685,</group>
   </rule>
 
   <rule id="101315" level="10">
@@ -454,7 +457,10 @@
     <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)DisableRealtimeMonitoring</field>
     <options>no_full_log</options>
     <description>Powershell script: Attempt to disable Defender real-time monitoring</description>
-    <mitre><id>T1685</id></mitre>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <group>attack.t1685,</group>
   </rule>
 
   <rule id="101336" level="10">
@@ -462,7 +468,10 @@
     <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)Set-MpPreference.*(Disable|PUAProtection|CloudBlockLevel)</field>
     <options>no_full_log</options>
     <description>Powershell script: Windows Defender configuration tampering detected</description>
-    <mitre><id>T1685</id></mitre>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <group>attack.t1685,</group>
   </rule>
 
   <rule id="101337" level="10">
@@ -470,7 +479,10 @@
     <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)(Add-MpPreference|Set-MpPreference).*-exclusion</field>
     <options>no_full_log</options>
     <description>Powershell script: Windows Defender exclusion being added (AV evasion)</description>
-    <mitre><id>T1685</id></mitre>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <group>attack.t1685,</group>
   </rule>
 
   <rule id="101338" level="10">
@@ -478,7 +490,10 @@
     <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)rmdir.*Microsoft\\Windows Defender</field>
     <options>no_full_log</options>
     <description>Powershell script: Attempt to remove Windows Defender directory (WhisperGate)</description>
-    <mitre><id>T1685</id></mitre>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <group>attack.t1685,</group>
   </rule>
 
   <rule id="101339" level="10">

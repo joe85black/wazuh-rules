@@ -35,23 +35,16 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from mitre_compat import MANUAL_MAP, Mapper, current_id, load_attack  # noqa: E402,F401
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SYSMON_DIR = ROOT / "Windows_Sysmon"
 
 # Keep in sync with Windows_Sysmon/sysmon_install.ps1.
-SYSMON_CONFIG_TAG = "configs-082cba578667"
+SYSMON_CONFIG_TAG = "configs-a45dedb13a43"
 SYSMON_CONFIG_URL = f"https://github.com/olafhartong/sysmon-modular/releases/download/{SYSMON_CONFIG_TAG}/sysmonconfig.xml"
-
-# Deprecated (not revoked) techniques have no replaced_by in ATT&CK; these are
-# the closest current techniques. Malformed IDs found in the repo are fixed too.
-MANUAL_MAP = {
-    "T1064": "T1059",       # Scripting -> Command and Scripting Interpreter
-    "T1043": "T1071",       # Commonly Used Port -> Application Layer Protocol
-    "T1175": "T1559.001",   # Component Object Model and DCOM -> IPC: COM
-    "T047": "T1047",        # typo for Windows Management Instrumentation
-    "T0137": "T1037.005",   # typo for Boot or Logon Initialization Scripts: Startup Items
-}
 
 # Sysmon config element that produces each rule file's events.
 FILE_EVENT = {
@@ -65,28 +58,6 @@ FILE_EVENT = {
 RULE_RE = re.compile(r'(?P<lead>[ \t]*(?:<!--[^\n]*-->\r?\n[ \t]*)?)(?P<rule><rule id="(?P<id>\d+)"[^>]*>.*?</rule>)(?P<trail>[ \t]*\r?\n)?', re.S)
 RULENAME_RE = re.compile(r'<field name="win\.eventdata\.(?:RuleName|ruleName)"(?P<attrs>[^>]*)>(?P<pat>[^<]*)</field>')
 TECH_RE = re.compile(r"(?:technique_id=)?T?(?P<num>0?\d{3,4}(?:\\?\.\d{3})?)")
-
-
-def load_attack():
-    return json.loads((HERE / "attack_techniques.json").read_text(encoding="utf-8"))["techniques"]
-
-
-def current_id(tid, techniques):
-    """Follow revocations/deprecations until an active technique is reached."""
-    seen = set()
-    while tid not in seen:
-        seen.add(tid)
-        if tid in MANUAL_MAP:
-            tid = MANUAL_MAP[tid]
-            continue
-        tech = techniques.get(tid)
-        if tech is None or tech["status"] == "active":
-            return tid
-        if tech.get("replaced_by"):
-            tid = tech["replaced_by"]
-            continue
-        return tid
-    return tid
 
 
 def fetch_config(cache):
@@ -171,6 +142,7 @@ def main():
     args = ap.parse_args()
 
     techniques = load_attack()
+    mapper = Mapper(techniques)
     config = fetch_config(HERE / ".cache" / f"sysmonconfig-{SYSMON_CONFIG_TAG}.xml")
     emitted = emitted_names(config)
     history = set(json.loads((HERE / "sysmon_modular_rule_names.json").read_text(encoding="utf-8"))["names"])
@@ -275,6 +247,8 @@ def main():
         uncovered = sorted(i for i in cfg_ids if not any(
             os_regex_matches(p, n) for p in pats for n in names if n.startswith(f"technique_id={i},")))
         coverage[path.name] = {"event": event, **state, "uncovered": uncovered}
+        # <mitre> IDs must resolve in Wazuh's bundled ATT&CK; see mitre_compat.py.
+        new_text, _ = mapper.apply(new_text)
         if new_text != text and not args.dry_run:
             with open(path, "w", encoding="utf-8", newline="") as fh:
                 fh.write(new_text)
