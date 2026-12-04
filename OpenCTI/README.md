@@ -1,11 +1,6 @@
-[<img src="../images/logo_orange.svg" align="right" width="100" height="100" />](https://www.socfortress.co/)
+# OpenCTI Integrations
 
-# OpenCTI Integrations [![Awesome](https://img.shields.io/badge/SOCFortress-Worlds%20First%20Free%20Cloud%20SOC-orange)](https://www.socfortress.co/trial.html)
-> Wazuh manager integration with OpenCTI for Threat Intel.
-
-[![MIT License][license-shield]][license-url]
-[![LinkedIn][linkedin-shield]][linkedin-url]
-[![your-own-soc-free-for-life-tier](https://img.shields.io/badge/Get%20Started-FREE%20FOR%20LIFE%20TIER-orange)](https://www.socfortress.co/trial.html)
+Wazuh manager integration with OpenCTI for Threat Intel.
 
 ## Intro
 
@@ -15,23 +10,17 @@ Wazuh manager will consume data stored in OpenCTI via its GraphQL API endpoint.
 
 GraphQL is a query language for APIs and a runtime for fulfilling those queries with your existing data. The API query needs to be authenticated via an Auth HTTP header and the JSON body includes a query, values and search parameters.
 
-
 ## Requirements.
-
-
 
 * OpenCTI instance up and running.
 * OpenCTI API Token
 * Root CA used to sign OpenCTI’s digital certificate (if HTTPS enabled). 
 
-
 ## Wazuh capability.
 
 Custom integration.
 
-
 ## Event types / Rule groups to trigger OpenCTI API calls.
-
 
 <table>
   <tr>
@@ -126,10 +115,7 @@ eventdata.destinationIp
   </tr>
 </table>
 
-
-
 ## Wazuh Manager - Custom Integration
-
 
 ```
 # ls -lrt /var/ossec/integrations/
@@ -138,9 +124,7 @@ total 64
 -rwxr-x--- 1 root ossec 21499 Feb 26 22:34 custom-opencti.py
 ```
 
-
 File “custom-opencti”:
-
 
 ```
 #!/bin/sh
@@ -175,16 +159,12 @@ case ${DIR_NAME} in
     ;;
 esac
 
-
 ${WAZUH_PATH}/${WPYTHON_BIN} ${PYTHON_SCRIPT} "$@"
 ```
-
 
 File “custom-opencti.py”:
 
 Replace:
-
-
 
 * “your_opencti_instance”
 * “your_opencti_token”
@@ -193,7 +173,6 @@ With the right values for your OpenCTI instance. If OpenCTI is using HTTPS, the 
 
 Wazuh manager config for this integration:
 
-
 ```
 <integration>
  <name>custom-opencti</name>  <group>sysmon_event1,sysmon_event3,sysmon_event6,sysmon_event7,sysmon_event_15,sysmon_event_22,syscheck</group>
@@ -201,9 +180,7 @@ Wazuh manager config for this integration:
 </integration>
 ```
 
-
 Detection rules:
-
 
 ```
 <group name="threat_intel,">
@@ -230,23 +207,15 @@ Detection rules:
 </group>
 ```
 
-
-
 ## OpenCTI Labels Import
 
 Observables or Indicators in OpenCTI enriched with labels providing context will get their labels imported and displayed as part of the Wazuh alert. The integration will add an array with all the labels included as part of the API response.
 
-
-
 ![alt_text](https://github.com/juaromu/wazuh-opencti/blob/main/image1.png)
-
-
-
 
 ## Alerts (examples):
 
 Sysmon Event 22 (Windows):
-
 
 ```
 {
@@ -425,9 +394,7 @@ Sysmon Event 22 (Windows):
 }
 ```
 
-
 Sysmon Event 3 (Linux):
-
 
 ```
 {
@@ -577,34 +544,3 @@ Sysmon Event 3 (Linux):
    "location":"opencti"
 }
 ```
-
-<!-- CONTACT -->
-## Need Help?
-
-SOCFortress - [![LinkedIn][linkedin-shield]][linkedin-url] - info@socfortress.co
-
-<div align="center">
-  <h2 align="center">Let SOCFortress Professional Services Take Your Open Source SIEM to the Next Level</h3>
-  <a href="https://www.socfortress.co/contact_form.html">
-    <img src="../images/Email%20Banner.png" alt="Banner">
-  </a>
-
-
-</div>
-
-<!-- MARKDOWN LINKS & IMAGES -->
-<!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
-[contributors-shield]: https://img.shields.io/github/contributors/socfortress/Wazuh-Rules
-[contributors-url]: https://github.com/socfortress/Wazuh-Rules/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/socfortress/Wazuh-Rules
-[forks-url]: https://github.com/socfortress/Wazuh-Rules/network/members
-[stars-shield]: https://img.shields.io/github/stars/socfortress/Wazuh-Rules
-[stars-url]: https://github.com/socfortress/Wazuh-Rules/stargazers
-[issues-shield]: https://img.shields.io/github/issues/othneildrew/Best-README-Template.svg?style=for-the-badge
-[issues-url]: https://github.com/othneildrew/Best-README-Template/issues
-[license-shield]: https://img.shields.io/badge/Help%20Desk-Help%20Desk-blue
-[license-url]: https://servicedesk.socfortress.co/help/2979687893
-[linkedin-shield]: https://img.shields.io/badge/Visit%20Us-www.socfortress.co-orange
-[linkedin-url]: https://www.socfortress.co/
-[fsecure-shield]: https://img.shields.io/badge/F--Secure-Check%20Them%20Out-blue
-[fsecure-url]: https://www.f-secure.com/no/business/solutions/elements-endpoint-protection/computer

@@ -1,15 +1,10 @@
-[<img src="../images/logo_orange.svg" align="right" width="100" height="100" />](https://www.socfortress.co/)
+# Agentic AI Attacks
 
-# Agentic AI Attacks [![Awesome](https://img.shields.io/badge/SOCFortress-Worlds%20First%20Free%20Cloud%20SOC-orange)](https://www.socfortress.co/trial.html)
-> Agentic attack frameworks hand an intrusion to AI agents that plan, run real attack tools and keep going until they reach a goal: ARTEX, Cairn, PentAGI, HexStrike, CyberStrikeAI, Strix, Hermes Agent and about 60 more. These rules detect them in the telemetry Wazuh already collects.
+Agentic attack frameworks hand an intrusion to AI agents that plan, run real attack tools and keep going until they reach a goal: ARTEX, Cairn, PentAGI, HexStrike, CyberStrikeAI, Strix, Hermes Agent and about 60 more. These rules detect them in the telemetry Wazuh already collects.
 
 The detections come from [ThreatDefence agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections) (MIT). Each upstream rule was built from the framework's source code or from public reporting on its use. This folder converts them to Wazuh rules for the log sources this repository decodes, and wires the upstream Suricata and YARA rulesets into Wazuh alerts.
 
 Upstream calls every rule experimental, and so do we. A match is a lead, not a verdict. Authorized testers who use these tools will also trigger them. Baseline the rules on your own data before you page on them.
-
-[![MIT License][license-shield]][license-url]
-[![LinkedIn][linkedin-shield]][linkedin-url]
-[![your-own-soc-free-for-life-tier](https://img.shields.io/badge/Get%20Started-FREE%20FOR%20LIFE%20TIER-orange)](https://www.socfortress.co/trial.html)
 
 ## What is in this folder
 
@@ -159,23 +154,3 @@ Latest run: 1,845 cases and 0 failures (the one known decoder issue above, and 7
 ## Credits
 
 Detection content: [ThreatDefence](https://threatdefence.com) and the contributors to [agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections), MIT licensed. Each upstream rule names its sources. The Wazuh conversion, the hand-written rules and the tests are by SOCFortress.
-
-<!-- CONTACT -->
-## Need Help?
-
-SOCFortress - [![LinkedIn][linkedin-shield]][linkedin-url] - info@socfortress.co
-
-<div align="center">
-  <h2 align="center">Let SOCFortress Professional Services Take Your Open Source SIEM to the Next Level</h3>
-  <a href="https://www.socfortress.co/contact_form.html">
-    <img src="../images/Email%20Banner.png" alt="Banner">
-  </a>
-
-
-</div>
-
-<!-- MARKDOWN LINKS & IMAGES -->
-[license-shield]: https://img.shields.io/badge/Help%20Desk-Help%20Desk-blue
-[license-url]: https://servicedesk.socfortress.co/help/2979687893
-[linkedin-shield]: https://img.shields.io/badge/Visit%20Us-www.socfortress.co-orange
-[linkedin-url]: https://www.socfortress.co/

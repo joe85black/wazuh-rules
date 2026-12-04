@@ -23,3 +23,10 @@ You must use your own IDs for Maltrail rules and decoder in Wazuh implementation
 [Maltrail Project](https://github.com/stamparm/maltrail)
 
 [Wazuh Project](https://github.com/wazuh/wazuh)
+
+## Files
+
+| File | Contents |
+|---|---|
+| `100630-maltrail.xml` | Rules 100630–100634 (5 rules; group `Maltrail,connection_attempt`) |
+| `maltrail_decoders.xml` | Decoders (2: `CEF`, …) |

@@ -1,8 +1,6 @@
-[<img src="../images/logo_orange.svg" align="right" width="100" height="100" />](https://www.socfortress.co/)
+# Nmap Integration
 
-# Nmap Integration [![Awesome](https://img.shields.io/badge/SOCFortress-Worlds%20First%20Free%20Cloud%20SOC-orange)](https://www.socfortress.co/trial.html)
-> Wazuh and NMAP integration to scan network subnets for open ports and services. In this integration we’ll use python-nmap (https://pypi.org/project/python-nmap/) to scan for open ports/services found in different subnets.
-
+Wazuh and NMAP integration to scan network subnets for open ports and services. In this integration we’ll use python-nmap (https://pypi.org/project/python-nmap/) to scan for open ports/services found in different subnets.
 
 ## Intro
 
@@ -14,21 +12,16 @@ NMAP port scanners can be installed in different Wazuh agents placed in differen
 
 The scan can be scheduled via cron jobs to be executed once a week, month, etc. It can also be triggered using Wazu’s wodle command integration.
 
-
 ## Requirements
-
 
 * NMAP installed in every agent to run the network scan.
 * python-nmap ([https://pypi.org/project/python-nmap/](https://pypi.org/project/python-nmap/)) installed.
-
 
 ## Python-nmap
 
 Python-nmap is a python library which helps in using nmap port scanner. It allows to easilly manipulate nmap scan results and will be a perfect tool for systems administrators who want to automate scanning tasks and reports. It also supports nmap script outputs.
 
-
 ## Python script run on agents
-
 
 ```
 ################################
@@ -78,12 +71,9 @@ for subnet in subnets:
                 time.sleep(2)
 ```
 
-
 This script can be placed in any folder in the agent’s file system and its execution can be scheduled using cron.
 
-
 ## Detection Rules (Wazuh Manager)
-
 
 ```
 <group name="linux,nmap,network_scan">
@@ -97,10 +87,7 @@ This script can be placed in any folder in the agent’s file system and its exe
 </group>
 ```
 
-
-
 ## Scan Results - Wazuh Manager Alerts (examples)
-
 
 ```
 {
@@ -144,34 +131,3 @@ This script can be placed in any folder in the agent’s file system and its exe
    "location":"/var/ossec/logs/active-responses.log"
 }
 ```
-
-<!-- CONTACT -->
-## Need Help?
-
-SOCFortress - [![LinkedIn][linkedin-shield]][linkedin-url] - info@socfortress.co
-
-<div align="center">
-  <h2 align="center">Let SOCFortress Professional Services Take Your Open Source SIEM to the Next Level</h3>
-  <a href="https://www.socfortress.co/contact_form.html">
-    <img src="../images/Email%20Banner.png" alt="Banner">
-  </a>
-
-
-</div>
-
-<!-- MARKDOWN LINKS & IMAGES -->
-<!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
-[contributors-shield]: https://img.shields.io/github/contributors/socfortress/Wazuh-Rules
-[contributors-url]: https://github.com/socfortress/Wazuh-Rules/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/socfortress/Wazuh-Rules
-[forks-url]: https://github.com/socfortress/Wazuh-Rules/network/members
-[stars-shield]: https://img.shields.io/github/stars/socfortress/Wazuh-Rules
-[stars-url]: https://github.com/socfortress/Wazuh-Rules/stargazers
-[issues-shield]: https://img.shields.io/github/issues/othneildrew/Best-README-Template.svg?style=for-the-badge
-[issues-url]: https://github.com/othneildrew/Best-README-Template/issues
-[license-shield]: https://img.shields.io/badge/Help%20Desk-Help%20Desk-blue
-[license-url]: https://servicedesk.socfortress.co/help/2979687893
-[linkedin-shield]: https://img.shields.io/badge/Visit%20Us-www.socfortress.co-orange
-[linkedin-url]: https://www.socfortress.co/
-[fsecure-shield]: https://img.shields.io/badge/F--Secure-Check%20Them%20Out-blue
-[fsecure-url]: https://www.f-secure.com/no/business/solutions/elements-endpoint-protection/computer

@@ -1,11 +1,6 @@
-[<img src="../images/logo_orange.svg" align="right" width="100" height="100" />](https://www.socfortress.co/)
+# MISP Integration
 
-# MISP Integration [![Awesome](https://img.shields.io/badge/SOCFortress-Worlds%20First%20Free%20Cloud%20SOC-orange)](https://www.socfortress.co/trial.html)
-> Interacting With MISP’s API to detect IoCs within our Wazuh Alerts.
-
-[![MIT License][license-shield]][license-url]
-[![LinkedIn][linkedin-shield]][linkedin-url]
-[![your-own-soc-free-for-life-tier](https://img.shields.io/badge/Get%20Started-FREE%20FOR%20LIFE%20TIER-orange)](https://www.socfortress.co/trial.html)
+Interacting With MISP’s API to detect IoCs within our Wazuh Alerts.
 
 **WAZUH - MISP INTEGRATION FOR THREAT INTEL**
 
@@ -15,30 +10,23 @@
     <img src="https://img.youtube.com/vi/-qRMDxZpnWg/0.jpg" alt="Video">
   </a>
 
-
 </div>
 
 ## Intro
 
 Wazuh manager integration with MISP for Threat Intel.
 
-
 ## Requirements.
-
-
 
 * MISP instance up and running.
 * MISP API AuthKey (Read-only account).
 * Root CA used to sign MISP’s digital certificate. 
 
-
 ## Wazuh capability.
 
 Custom integration.
 
-
 ## Event types / Rule groups to trigger MISP API calls.
-
 
 <table>
   <tr>
@@ -109,10 +97,7 @@ eventdata.destinationIp
   </tr>
 </table>
 
-
-
 ## Wazuh Manager - Custom Integration
-
 
 ```
 # ls -lrt /var/ossec/integrations/
@@ -121,9 +106,7 @@ total 64
 -rwxr-x--- 1 root ossec 8646 Jan 13 21:28 custom-misp.py
 ```
 
-
 File “custom-misp”:
-
 
 ```
 #!/bin/sh
@@ -158,13 +141,10 @@ case ${DIR_NAME} in
     ;;
 esac
 
-
 ${WAZUH_PATH}/${WPYTHON_BIN} ${PYTHON_SCRIPT} "$@"
 ```
 
-
 File “custom-misp.py”:
-
 
 ```
 #!/usr/bin/env python
@@ -337,10 +317,7 @@ else:
     sys.exit()
 ```
 
-
 Replace:
-
-
 
 * “your_misp_instance”
 * “your_api_authkey”
@@ -350,7 +327,6 @@ With right values for your MISP instance. The root CA used to sign the digital c
 
 Wazuh manager config for this integration:
 
-
 ```
 <integration>
  <name>custom-misp</name>  
@@ -359,9 +335,7 @@ Wazuh manager config for this integration:
 </integration>
 ```
 
-
 Detection rules:
-
 
 ```
 <group name="misp,">
@@ -386,12 +360,9 @@ Detection rules:
 </group>
 ```
 
-
-
 ## Alerts (examples):
 
 Sysmon Event 22 (Windows):
-
 
 ```
 {
@@ -434,9 +405,7 @@ Sysmon Event 22 (Windows):
 }
 ```
 
-
 Sysmon Event 3 (Linux):
-
 
 ```
 {
@@ -478,34 +447,3 @@ Sysmon Event 3 (Linux):
   "location":"misp"
 }
 ```
-
-<!-- CONTACT -->
-## Need Help?
-
-SOCFortress - [![LinkedIn][linkedin-shield]][linkedin-url] - info@socfortress.co
-
-<div align="center">
-  <h2 align="center">Let SOCFortress Professional Services Take Your Open Source SIEM to the Next Level</h3>
-  <a href="https://www.socfortress.co/contact_form.html">
-    <img src="../images/Email%20Banner.png" alt="Banner">
-  </a>
-
-
-</div>
-
-<!-- MARKDOWN LINKS & IMAGES -->
-<!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
-[contributors-shield]: https://img.shields.io/github/contributors/socfortress/Wazuh-Rules
-[contributors-url]: https://github.com/socfortress/Wazuh-Rules/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/socfortress/Wazuh-Rules
-[forks-url]: https://github.com/socfortress/Wazuh-Rules/network/members
-[stars-shield]: https://img.shields.io/github/stars/socfortress/Wazuh-Rules
-[stars-url]: https://github.com/socfortress/Wazuh-Rules/stargazers
-[issues-shield]: https://img.shields.io/github/issues/othneildrew/Best-README-Template.svg?style=for-the-badge
-[issues-url]: https://github.com/othneildrew/Best-README-Template/issues
-[license-shield]: https://img.shields.io/badge/Help%20Desk-Help%20Desk-blue
-[license-url]: https://servicedesk.socfortress.co/help/2979687893
-[linkedin-shield]: https://img.shields.io/badge/Visit%20Us-www.socfortress.co-orange
-[linkedin-url]: https://www.socfortress.co/
-[fsecure-shield]: https://img.shields.io/badge/F--Secure-Check%20Them%20Out-blue
-[fsecure-url]: https://www.f-secure.com/no/business/solutions/elements-endpoint-protection/computer

@@ -2,6 +2,50 @@
 
 Changes made in this fork. Upstream history is in [socfortress/Wazuh-Rules](https://github.com/socfortress/Wazuh-Rules/commits/main).
 
+## 2026-12-04: Threat-intel rebuild, H2 2026 detections, Wazuh-compatible MITRE
+
+Validated against Wazuh **4.14.11**, MITRE ATT&CK **v20.1** and sysmon-modular `configs-a45dedb13a43`.
+
+### Added
+
+- **Emerging Threats H2 2026** (`152000-emerging_threats_2026h2.xml`, 36 rules in 152000–152062):
+  - ScreenConnect CVE-2026-84869 and rogue `wclient_` clients
+  - AhsayCBS RCE
+  - the ChainDrop npm worm and the LiteLLM PyPI backdoors (Windows and Linux)
+  - SigmaHQ 2026 translations: Lynx, GoldenDMSA, Defender disabled via SystemSettingsAdminFlows, ADSI user creation, LegacyHive, wildcard DNS
+  - Linux Copy Fail
+  - wp2shell, RedTail, TeamCity `.jspws` web shells
+  - Zimbra CVE-2026-73570
+  - Akira and Settra precursors
+
+  Each rule has positive and negative regression tests.
+- **Threat Intel rules 151012–151015:** successful SSH/PAM/web, Windows and Microsoft 365 logins from an IP on three or more public blocklists ([IPsum](https://github.com/stamparm/ipsum) level 3), plus Sysmon connections to those IPs.
+- `Threat Intel/update_manager_lists.sh`: a daily cron job that refreshes the manager-side lists and restarts only after `wazuh-analysisd -t` passes, rolling back otherwise. The installer builds the same lists.
+- `tools/mitre_compat.py`: maps current ATT&CK IDs to IDs that Wazuh's bundled ATT&CK resolves.
+- `SECURITY.md`.
+
+### Changed
+
+- **Threat-intel pipeline rebuilt.**
+  - Since 21 October 2026, abuse.ch exports need a per-account Auth-Key and are fair-use rather than CC0. The ThreatFox, URLhaus and MalwareBazaar lists are therefore no longer committed; each manager builds them with its own key (`--profile manager`). Spamhaus DROP moved there too, because it has no redistribution licence.
+  - The repo now ships only CISA KEV and IPsum.
+  - Feodo Tracker (no updates since March 2026) and the SSLBL IP list (deprecated) were dropped.
+  - A failed feed's indicators now expire 14 days after its last success (`feed_state.json`). Previously, the weekly job had been silently committing stale or empty lists.
+  - The Action now fails when any feed fails.
+- **MITRE for Wazuh 4.x.** Wazuh 4.14 resolves `<mitre>` against ATT&CK from May 2023, so rules that referenced newer IDs (T1685, T1686, T1059.010, …) produced alerts with no tactic data and a warning each time. `<mitre>` now holds the closest ID Wazuh knows, and the current technique is added as an `attack.tNNNN` group. The linter enforces both.
+- `tools/reanchor_sysmon.py` no longer collapses specific sub-techniques into their parent (T1562.006 had been rewritten to T1562.001).
+- Reference data refreshed: Wazuh 4.14.11 built-ins and bundled ATT&CK, ATT&CK v20.1, sysmon-modular `configs-a45dedb13a43`.
+- Root and folder READMEs rewritten:
+  - SOCFortress marketing headers and footers removed;
+  - a file table added to thin READMEs;
+  - the ID map and integrations index cover every folder;
+  - the licence and credits section corrected.
+
+### Merged from upstream (Nov–Dec 2026)
+
+- Agentic AI attack frameworks (210000–213999), cloud/identity/endpoint rules (202000–202799: LSASS, AD attacks, AWS, GitHub, GCP, Office 365 BEC, Entra ID, Claude Desktop), Sysmon sensor health (200600–200666), ETW autologger tampering, Sysmon Event 29 (109212, 128101–128114), and the Docker `wazuh-logtest` harness in `tests/`.
+- Upstream's 109211 was left out. It would shadow built-in rule 61608 and hide its children.
+
 ## 2026-10-05: Threat intel, rule repair and CI
 
 Validated against Wazuh **4.14.8** and the current MITRE ATT&CK Enterprise release (modified 2026-08-04).

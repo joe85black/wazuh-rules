@@ -1,11 +1,6 @@
-[<img src="../images/logo_orange.svg" align="right" width="100" height="100" />](https://www.socfortress.co/)
+# Domain Stats Integration
 
-# Domain Stats Integration [![Awesome](https://img.shields.io/badge/SOCFortress-Worlds%20First%20Free%20Cloud%20SOC-orange)](https://www.socfortress.co/trial.html)
-> Domain Stats is a log enhancment utility that is intended help you find threats in your environment. It will identify the following possible threats in your environment.
-
-[![MIT License][license-shield]][license-url]
-[![LinkedIn][linkedin-shield]][linkedin-url]
-[![your-own-soc-free-for-life-tier](https://img.shields.io/badge/Get%20Started-FREE%20FOR%20LIFE%20TIER-orange)](https://www.socfortress.co/trial.html)
+Domain Stats is a log enhancment utility that is intended help you find threats in your environment. It will identify the following possible threats in your environment.
 
 * Domains that were recently registered
 * Domains that no one in your organization has ever visited before
@@ -19,7 +14,6 @@
     <img src="https://img.youtube.com/vi/dFHfH_f47Ms/0.jpg" alt="Video">
   </a>
 
-
 </div>
 
 ## Intro
@@ -27,7 +21,6 @@
 Wazuh and Domain Stats Integration. New, first seen or suspicious domains checked against AlienVault OTX IoCs via Wazuh’s Active Response.
 
 Wazuh 4.2 improved substantially its active response capabilities, above and beyond what was initially included in OSSEC. Now, as part of the active response communication with the agents the full alert (JSON) that triggered the response can be passed to the agent, who in turn can extract fields and use them as parameters for command executions.
-
 
 ## Domain Stats
 
@@ -41,7 +34,6 @@ After install, it’ll allow you to download the “top1m” and store it in its
 
 Once installed, enables a listener for HTTP conns (port 5730 by default). Calling this API with a hostname/domain as parameter will return valuable information for threat hunting purposes.
 
-
 ## AlienVault OTX
 
 AlienVault Open Threat Exchange (OTX). is a community-based threat intel.
@@ -50,10 +42,7 @@ An API key can be obtained and allows a maximum of 10,000 requests per hour.
 
 A caveat for this OTX is that the API returns IoCs found in pulses created by ALL users. This normally generates a lot of false positives. The script configured in the agents includes a filter to retain only IoCs part of pulses created by the user “AlienVault”. This filter can be modified to match pulses created by any user(s) in the platform. It’s also important to highlight that when IoCs are present in several pulses, the API response can be considerably long; to that event the script also processes the JSON response and selects key pairs relevant to the IoC(s) reported. This means that the alert generated will include relevant information to further analyse the IoCs found but it won’t include the full JSON response from the OTX.
 
-
 ## Workflow
-
-
 
 1. Sysmon Event IDs = 22 will trigger a custom integration in the manager.
 2. This integration (Python script) will call the DNS Stats API and it’ll evaluate its response:
@@ -65,7 +54,6 @@ In this document, the Domain Stats packages are installed in the manager, but ca
 
 Wazuh Custom integration (ossec.conf)
 
-
 ```
 <integration>
  <name>custom-dnsstats</name>
@@ -74,18 +62,14 @@ Wazuh Custom integration (ossec.conf)
 </integration>
 ```
 
-
 Files (/var/ossec/integrations folder):
-
 
 ```
 -rwxr-x--- 1 root ossec  1025 Oct 19 10:52 custom-dnsstats
 -rwxr-x--- 1 root ossec  2772 Oct 20 07:34 custom-dnsstats.py
 ```
 
-
 Content of “custom-dnsstats”:
-
 
 ```
 #!/bin/sh
@@ -120,13 +104,10 @@ case ${DIR_NAME} in
     ;;
 esac
 
-
 ${WAZUH_PATH}/${WPYTHON_BIN} ${PYTHON_SCRIPT} "$@"
 ```
 
-
 Content of “custom-dnsstats.py”:
-
 
 ```
 #!/usr/bin/env python
@@ -199,7 +180,6 @@ ALIENVAULT OTX Integration:
 
 Command and Active Response:
 
-
 ```
 <command>
     <name>alienvault_otx</name>
@@ -215,9 +195,7 @@ Command and Active Response:
   </active-response>
 ```
 
-
 In the windows agents, we need to create the files “otx.cmd” (active response bin folder):
-
 
 ```
 :: Simple script to run AlienVault OTX PShell script.
@@ -230,11 +208,9 @@ ECHO.
 :Exit
 ```
 
-
 NOTE: Powershell 7.x is required for properly parsing the JSON input (JSON alert included by Wazuh manager as part of the active response).
 
 And the file “otx.ps1” (in this example, placed in the sysinternals folder, see [here](https://github.com/juaromu/wazuh)). It can be placed in any folder in the local machine:
-
 
 ```
 ################################
@@ -300,31 +276,3 @@ switch -Exact ($switch_condition){
 #   <rules_group>dnsstat_alert</rules_group>
 #  </active-response>
 ```
-<!-- CONTACT -->
-## Need Help?
-
-SOCFortress - [![LinkedIn][linkedin-shield]][linkedin-url] - info@socfortress.co
-
-<div align="center">
-  <h2 align="center">Let SOCFortress Professional Services Take Your Open Source SIEM to the Next Level</h3>
-  <a href="https://www.socfortress.co/contact_form.html">
-    <img src="../images/Email%20Banner.png" alt="Banner">
-  </a>
-
-
-</div>
-
-<!-- MARKDOWN LINKS & IMAGES -->
-<!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
-[contributors-shield]: https://img.shields.io/github/contributors/socfortress/Wazuh-Rules
-[contributors-url]: https://github.com/socfortress/Wazuh-Rules/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/socfortress/Wazuh-Rules
-[forks-url]: https://github.com/socfortress/Wazuh-Rules/network/members
-[stars-shield]: https://img.shields.io/github/stars/socfortress/Wazuh-Rules
-[stars-url]: https://github.com/socfortress/Wazuh-Rules/stargazers
-[issues-shield]: https://img.shields.io/github/issues/othneildrew/Best-README-Template.svg?style=for-the-badge
-[issues-url]: https://github.com/othneildrew/Best-README-Template/issues
-[license-shield]: https://img.shields.io/badge/Help%20Desk-Help%20Desk-blue
-[license-url]: https://servicedesk.socfortress.co/help/2979687893
-[linkedin-shield]: https://img.shields.io/badge/Visit%20Us-www.socfortress.co-orange
-[linkedin-url]: https://www.socfortress.co/

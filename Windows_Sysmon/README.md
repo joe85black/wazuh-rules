@@ -98,9 +98,6 @@ in the other order, first-run results are lost. In a cluster, update the master 
 > Never commit a non-rule `.xml` here (an `agent.conf` snippet, a Sysmon config, test fixtures): the
 > manager would try to load it as a rules file and analysisd would fail to start.
 
-<!-- CONTACT -->
-## Need Help?
-
 ## Changing the pinned config
 
 1. Update `$sysmonconfig_release` and `$sysmonconfig_sha256` in `sysmon_install.ps1`. The hash is in the release's `SHA256SUMS`.
