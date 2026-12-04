@@ -14,9 +14,9 @@ $sysinternals_zip = 'SysinternalsSuite.zip'
 
 # sysmon-modular "Balanced" profile for Sysmon 15.x, pinned to a release.
 # Prebuilt configs are published as release assets (they are no longer in the repo).
-$sysmonconfig_release = 'configs-082cba578667'
+$sysmonconfig_release = 'configs-a45dedb13a43'
 $sysmonconfig_downloadlink = "https://github.com/olafhartong/sysmon-modular/releases/download/$sysmonconfig_release/sysmonconfig.xml"
-$sysmonconfig_sha256 = 'F115AAC5770DAE468E5CFB48C58A8B6E37588208A31F1B746812C534577A244B'
+$sysmonconfig_sha256 = '64BEC37BA849C5F2934A55D2A29E7DDFAE46A30D56F7F2908D1F8A454898797E'
 $sysmonconfig_file = 'sysmonconfig-export.xml'
 
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12

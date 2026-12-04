@@ -207,6 +207,7 @@
   "technique_id=T1546,technique_name=Event Triggered Execution,rule=AI agent hooks: Cursor scripts",
   "technique_id=T1546,technique_name=Event Triggered Execution,rule=AI agent hooks: Kiro definitions and scripts",
   "technique_id=T1546.001,technique_name=Change Default File Association",
+  "technique_id=T1546.003,technique_name=Windows Management Instrumentation Event Subscription",
   "technique_id=T1546.007,technique_name=Netsh Helper DLL",
   "technique_id=T1546.008,technique_name=Accessibility Features",
   "technique_id=T1546.008,technique_name=Services File Permissions Weakness",

@@ -1,6 +1,6 @@
 {
  "attack_version": null,
- "latest_modified": "2026-08-04T20:30:56.386Z",
+ "latest_modified": "2026-11-04T03:34:50.230Z",
  "techniques": {
   "T1001": {
    "name": "Data Obfuscation",
@@ -3341,6 +3341,10 @@
    "name": "SEO Poisoning",
    "status": "active"
   },
+  "T1608.007": {
+   "name": "AI Result Poisoning",
+   "status": "active"
+  },
   "T1609": {
    "name": "Container Administration Command",
    "status": "active"
@@ -3551,6 +3555,10 @@
    "name": "Clear Linux or Mac System Logs",
    "status": "active"
   },
+  "T1685.007": {
+   "name": "Impair Autonomous Defenses",
+   "status": "active"
+  },
   "T1686": {
    "name": "Disable or Modify System Firewall",
    "status": "active"
@@ -3581,6 +3589,34 @@
   },
   "T1690": {
    "name": "Prevent Command History Logging",
+   "status": "active"
+  },
+  "T1696": {
+   "name": "Anti-Automation Evasion",
+   "status": "active"
+  },
+  "T1696.001": {
+   "name": "Automate CAPTCHA Completion",
+   "status": "active"
+  },
+  "T1696.002": {
+   "name": "Avoid CAPTCHA",
+   "status": "active"
+  },
+  "T1697": {
+   "name": "Steal Application Specific Passwords",
+   "status": "active"
+  },
+  "T1698": {
+   "name": "Indirect Prompt Injection",
+   "status": "active"
+  },
+  "T1699": {
+   "name": "Direct Prompt Injection",
+   "status": "active"
+  },
+  "T1700": {
+   "name": "AI-Enabled Exfiltration",
    "status": "active"
   }
  }

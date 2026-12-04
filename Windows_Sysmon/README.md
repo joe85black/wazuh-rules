@@ -13,7 +13,7 @@ MITRE ATT&CK-mapped rules for [Sysmon](https://learn.microsoft.com/en-us/sysinte
 
 ## Sysmon config
 
-Most rules match the `RuleName` field that the Sysmon config writes into each event (`technique_id=T1218,technique_name=…`). `sysmon_install.ps1` installs [olafhartong/sysmon-modular](https://github.com/olafhartong/sysmon-modular) from release `configs-082cba578667` (balanced profile, Sysmon 15.x) and checks its SHA256.
+Most rules match the `RuleName` field that the Sysmon config writes into each event (`technique_id=T1218,technique_name=…`). `sysmon_install.ps1` installs [olafhartong/sysmon-modular](https://github.com/olafhartong/sysmon-modular) from release `configs-a45dedb13a43` (balanced profile, Sysmon 15.x) and checks its SHA256.
 
 sysmon-modular now publishes prebuilt configs only as release assets. The old `raw.githubusercontent.com/.../master/sysmonconfig.xml` URL returns 404.
 
