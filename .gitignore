@@ -2,3 +2,8 @@
 tools/.cache/
 __pycache__/
 *.pyc
+
+# Threat-intel lists that must be built on the manager, never committed
+# (see tools/update_threat_intel.py, profile "manager").
+Threat Intel/lists/spamhaus-drop
+Threat Intel/lists/abusech-*

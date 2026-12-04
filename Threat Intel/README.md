@@ -1,29 +1,57 @@
 # Threat Intel (IOC lists)
 
-Indicator matching against free, reputable threat-intel feeds, using Wazuh CDB lists. A GitHub Action refreshes the lists every Monday. No API keys or external lookups are needed at alert time.
+Indicator matching against free, reputable threat-intel feeds using Wazuh CDB lists. Nothing is looked up at alert time, so there's no API latency or quota.
 
 | File | Purpose |
 |---|---|
-| `151000-threat_intel_iocs.xml` | Rules 151000–151011 |
-| `lists/` | Generated CDB lists plus `SOURCES.md` (provenance, counts, licences) |
+| `151000-threat_intel_iocs.xml` | Rules 151000–151015 |
+| `lists/` | The lists this repo may redistribute, plus `SOURCES.md` (provenance, counts, feed health) and `feed_state.json` |
+| `update_manager_lists.sh` | Builds and refreshes the lists each manager makes for itself (run it daily) |
 | `allowlist.txt` | Domains, IPs, hashes or CVEs you never want listed. A domain also covers its subdomains. |
 
-## Feeds
+## Two kinds of list
 
-| List | Built from | Used by |
-|---|---|---|
-| `abusech-c2-ip` | [Feodo Tracker](https://feodotracker.abuse.ch/) (recommended), [SSLBL](https://sslbl.abuse.ch/), [ThreatFox](https://threatfox.abuse.ch/) `ip:port`, [URLhaus](https://urlhaus.abuse.ch/) payload hosts | 151000, 151003, 151007 |
-| `abusech-malicious-domain` | ThreatFox domains, URLhaus payload hosts | 151002, 151004–151006 |
-| `abusech-malware-sha256` | ThreatFox SHA256, [MalwareBazaar](https://bazaar.abuse.ch/) recent samples | 151009 |
-| `spamhaus-drop` | [Spamhaus DROP](https://www.spamhaus.org/drop/) (as `a.b.c.` address prefixes) | 151001, 151008 |
-| `cisa-kev-cve` | [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) (value: known ransomware use) | 151010, 151011 |
+The licence of each feed decides where its list is built.
 
-Noise controls applied by [`tools/update_threat_intel.py`](../tools/update_threat_intel.py):
+| List | Built from | Where it's built | Used by |
+|---|---|---|---|
+| `cisa-kev-cve` | [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) (US public domain). Value: known ransomware use | This repo, weekly GitHub Action | 151010, 151011 |
+| `ipsum-attacker-ip` | [IPsum](https://github.com/stamparm/ipsum) level 3: IPs on 3+ public blocklists (Unlicense) | This repo, weekly GitHub Action | 151012–151015 |
+| `spamhaus-drop` | [Spamhaus DROP](https://www.spamhaus.org/drop/), as `a.b.c.` address prefixes. Free to use, no redistribution licence | Each manager, no key needed | 151001, 151008 |
+| `abusech-c2-ip` | [ThreatFox](https://threatfox.abuse.ch/) `ip:port` IOCs, [URLhaus](https://urlhaus.abuse.ch/) payload hosts | Each manager, abuse.ch Auth-Key | 151000, 151003, 151007 |
+| `abusech-malicious-domain` | ThreatFox domains, URLhaus payload hosts | Each manager, abuse.ch Auth-Key | 151002, 151004–151006 |
+| `abusech-malware-sha256` | ThreatFox SHA256 IOCs, [MalwareBazaar](https://bazaar.abuse.ch/) samples from the last 48 hours | Each manager, abuse.ch Auth-Key | 151009 |
 
-- ThreatFox IOCs need confidence ≥ 75 and must have been first seen in the last 90 days.
-- Compromised legitimate domains are skipped.
-- Domains that are, or sit under, a Tranco top-20,000 site are dropped, so abused platforms like `github.com` or `drive.google.com` never become IOCs.
-- Private IPs are removed.
+Since 21 October 2026, abuse.ch exports need a per-account Auth-Key. Its ThreatFox, URLhaus and MalwareBazaar data is now under fair-use terms (free for authenticated, non-commercial users) rather than CC0. That's why the `abusech-*` lists are no longer committed here. Commercial use may need a Spamhaus subscription; check [abuse.ch's terms](https://abuse.ch/terms-of-use/) for your case. Feodo Tracker (no updates since March 2026) and the SSLBL IP list (deprecated January 2025) were dropped.
+
+## Setting up the manager-side lists
+
+1. Get a free Auth-Key at [auth.abuse.ch](https://auth.abuse.ch/). Without one, the `abusech-*` lists hold a single placeholder entry, and only Spamhaus DROP is built.
+2. Store it on the manager:
+
+   ```bash
+   install -m 600 -o root -g root /dev/null /var/ossec/etc/abusech_auth_key
+   echo 'YOUR-KEY' > /var/ossec/etc/abusech_auth_key
+   ```
+3. Run the bulk installer (`wazuh_socfortress_rules.sh`), which builds and registers every list. Or run `Threat Intel/update_manager_lists.sh` from a clone of this repo.
+4. Schedule the refresh. It restarts the manager only when a list changed and `wazuh-analysisd -t` passes; otherwise it restores the previous lists.
+
+   ```bash
+   # /etc/cron.d/wazuh-threat-intel
+   17 5 * * * root /opt/wazuh-rules/Threat\ Intel/update_manager_lists.sh >> /var/log/wazuh-threat-intel.log 2>&1
+   ```
+
+The key is part of the abuse.ch download URL, so the updater never prints URLs and strips the key from error messages.
+
+## Noise controls and feed health
+
+[`tools/update_threat_intel.py`](../tools/update_threat_intel.py) applies these rules:
+
+- ThreatFox IOCs need confidence ≥ 75 and must have been first seen in the last 90 days. Compromised legitimate domains are skipped.
+- Domains that are, or sit under, a Tranco top-20,000 site are dropped, so abused platforms like `github.com` never become IOCs.
+- Private and reserved IPs are removed, and `allowlist.txt` entries are removed from every list.
+- When a feed fails, its previous entries are kept for at most 14 days after its last success, then dropped, so a dead feed can't freeze old indicators in place. `feed_state.json` records each feed's last success and last error.
+- The weekly Action commits what it could build, then **fails** if any feed failed, so a broken feed shows up as a red run and an email instead of going unnoticed.
 
 ## Rules
 
@@ -38,44 +66,26 @@ Noise controls applied by [`tools/update_threat_intel.py`](../tools/update_threa
 | 151009 | 13 | FIM sees a new or changed file whose SHA256 is known malware | Wazuh syscheck (FIM) |
 | 151010 | 13 | Vulnerability detection finds a CISA KEV CVE on an agent | Wazuh 4.8+ vulnerability detection (23503–23506) |
 | 151011 | 14 | …and that CVE is used in ransomware campaigns | Same |
+| 151012 | 12 | A successful login (sshd, PAM, web apps, …) comes from an IPsum-listed IP | Any rule in the `authentication_success` group with `srcip` |
+| 151013 | 12 | A Windows logon (4624) comes from an IPsum-listed IP | Windows Security log (child of 60106) |
+| 151014 | 12 | A Microsoft 365 sign-in comes from an IPsum-listed IP | Office 365 (child of 108001, `office_365.ClientIP`) |
+| 151015 | 7 | A process connects to an IPsum-listed IP | Sysmon event 3 |
 
-The Suricata rules expect the Suricata 6/7 EVE field names (`dest_ip`, `dns.rrname`, `tls.sni`, `http.hostname`).
+IPsum IPs probe the internet all day, so connection attempts from them aren't alerted on. A *successful* login from one is (151012–151014). The Suricata rules expect Suricata 6/7 EVE field names (`dest_ip`, `dns.rrname`, `tls.sni`, `http.hostname`).
 
-## Install
-
-The bulk installer (`wazuh_socfortress_rules.sh`) copies and registers the lists automatically. To install by hand:
-
-```bash
-cp "Threat Intel/151000-threat_intel_iocs.xml" /var/ossec/etc/rules/
-cp "Threat Intel/lists/"abusech-* "Threat Intel/lists/"spamhaus-drop "Threat Intel/lists/"cisa-kev-cve /var/ossec/etc/lists/
-chown wazuh:wazuh /var/ossec/etc/lists/*
-```
-
-Then register each list inside `<ruleset>` in `/var/ossec/etc/ossec.conf`:
-
-```xml
-<list>etc/lists/abusech-c2-ip</list>
-<list>etc/lists/abusech-malicious-domain</list>
-<list>etc/lists/abusech-malware-sha256</list>
-<list>etc/lists/spamhaus-drop</list>
-<list>etc/lists/cisa-kev-cve</list>
-```
-
-Restart the manager to compile the lists. To keep them current, re-run the installer or `git pull` and copy `lists/` on a schedule. The repo copy changes weekly.
-
-## Refreshing manually
+## Refreshing the repo lists by hand
 
 ```bash
-python tools/update_threat_intel.py            # --days 90 --tranco-top 20000 by default
+python tools/update_threat_intel.py     # --days 90 --tranco-top 20000 --max-stale-days 14
 python tools/validate_rules.py
 ```
 
-The script is deterministic and only rewrites a list when its contents change. If a feed is unreachable, that feed's previous entries are kept and the failure is recorded in `lists/SOURCES.md`.
+Exit status 0 means every feed worked, 3 means some feed failed (lists are still written), and 1 means nothing could be fetched. Output is sorted and deterministic.
 
 ## Triage tip
 
-Wazuh doesn't copy a list entry's value into the alert. To see which malware family or report an indicator belongs to, look it up in the list file (value: `source/threat_type/malware`) or search for it on ThreatFox or URLhaus.
+Wazuh doesn't copy a list entry's value into the alert. To see which malware family or report an indicator belongs to, look it up in the list file on the manager (value: `source/threat_type/malware`), or search for it on ThreatFox or URLhaus.
 
 ## Licences
 
-The abuse.ch data is CC0. CISA KEV is US public domain. Spamhaus DROP is free to use under [Spamhaus's terms](https://www.spamhaus.org/drop/). The Tranco list is used only for filtering and isn't redistributed.
+CISA KEV is US public domain and IPsum is released under the Unlicense; both are redistributed here. Spamhaus DROP (see [its terms](https://www.spamhaus.org/drop/terms/)) and the abuse.ch fair-use feeds are fetched by each manager and never committed. The Tranco list is used only for filtering and isn't redistributed.

@@ -155,6 +155,27 @@ install_rules_and_decoders() {
     logger "Installed $count_rules rule files and $count_decoders decoder files"
 }
 
+# Build the threat-intel lists that can't be redistributed (Spamhaus DROP, and
+# abuse.ch when ABUSECH_AUTH_KEY or $OSSEC/etc/abusech_auth_key holds a key).
+build_manager_lists() {
+    local py="$OSSEC/framework/python/bin/python3" key_file="$OSSEC/etc/abusech_auth_key" rc=0
+    [[ -x "$py" ]] || py=python3
+    if [[ -z "${ABUSECH_AUTH_KEY:-}" && -r "$key_file" ]]; then
+        ABUSECH_AUTH_KEY="$(<"$key_file")"
+        export ABUSECH_AUTH_KEY
+    fi
+    if [[ -z "${ABUSECH_AUTH_KEY:-}" ]]; then
+        logger -w "No abuse.ch Auth-Key: the abusech-* lists get a placeholder entry until you add one (see Threat Intel/README.md)"
+    fi
+    logger "Building manager-side threat-intel lists"
+    "$py" "$WORKDIR/tools/update_threat_intel.py" --profile manager --out "$OSSEC/etc/lists" || rc=$?
+    if (( rc == 1 )); then
+        logger -w "No threat-intel feed could be fetched; check outbound HTTPS from this manager"
+    elif (( rc == 3 )); then
+        logger -w "Some threat-intel feeds failed (see the warnings above); the other lists were built"
+    fi
+}
+
 # Copy every CDB list the rules reference and register it in ossec.conf.
 install_lists() {
     local name src
@@ -186,6 +207,7 @@ install() {
 
     backup
     install_rules_and_decoders
+    build_manager_lists
     install_lists
 
     chown -R wazuh:wazuh "$OSSEC/etc/rules" "$OSSEC/etc/decoders" "$OSSEC/etc/lists"

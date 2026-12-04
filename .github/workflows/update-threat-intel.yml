@@ -22,15 +22,23 @@ jobs:
         with:
           python-version: "3.12"
 
+      # Exit 0: all feeds fine. 3: some feed failed (lists still written, a
+      # failed feed's entries expire after 14 days). 1: nothing usable.
       - name: Regenerate CDB lists
-        run: python tools/update_threat_intel.py
+        id: update
+        run: |
+          set +e
+          python tools/update_threat_intel.py
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          [ "$rc" -eq 0 ] || [ "$rc" -eq 3 ]
 
       - name: Validate rules
         run: python tools/validate_rules.py --quiet
 
       - name: Commit changes
         run: |
-          if git diff --quiet -- "Threat Intel/"; then
+          if git diff --quiet -- "Threat Intel/" && [ -z "$(git status --porcelain -- "Threat Intel/")" ]; then
             echo "Threat-intel lists unchanged."
             exit 0
           fi
@@ -39,3 +47,11 @@ jobs:
           git add "Threat Intel/"
           git commit -m "Update threat-intel CDB lists ($(date -u +%Y-%m-%d))"
           git push
+
+      # Lists were committed above; now make the run red so a broken feed
+      # gets noticed instead of silently freezing old indicators.
+      - name: Fail on feed errors
+        if: steps.update.outputs.rc == '3'
+        run: |
+          echo "::error::One or more threat-intel feeds failed. See the warnings above and Threat Intel/lists/SOURCES.md."
+          exit 1

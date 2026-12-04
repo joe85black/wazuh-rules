@@ -13,7 +13,8 @@ Checks (errors fail the run, warnings are reported only):
           group naming its successor (see tools/mitre_compat.py)
   error   attack.tNNNN groups name active, current ATT&CK techniques
   error   win.eventdata / win.system field names use Wazuh's camelCase
-  error   <list> references point to a list shipped in the repo or a Wazuh default list
+  error   <list> references point to a list shipped in the repo, one the manager
+          builds (tools/update_threat_intel.py), or a Wazuh default list
   error   outer <group name="..."> values end with a comma
   warning pcre2 patterns that Python's regex engine cannot compile (best effort)
 
@@ -33,6 +34,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from mitre_compat import ATTACK_GROUP_RE, attack_group, current_id  # noqa: E402
+from update_threat_intel import MANAGER_LISTS  # noqa: E402
 ROOT = HERE.parent
 
 # Lists that ship with a default Wazuh manager install (etc/lists/...).
@@ -212,8 +214,10 @@ def main():
             for lst in rule.findall("list"):
                 ref = (lst.text or "").strip()
                 short = re.sub(r"^etc/lists/", "", ref)
-                if short not in WAZUH_DEFAULT_LISTS and Path(short).name not in lists_in_repo:
-                    report.error(where, f"list {ref!r} is not shipped in this repo nor a Wazuh default list")
+                if (short not in WAZUH_DEFAULT_LISTS and short not in MANAGER_LISTS
+                        and Path(short).name not in lists_in_repo):
+                    report.error(where, f"list {ref!r} is not shipped in this repo, built on the manager, "
+                                        "nor a Wazuh default list")
 
     if not args.quiet:
         for w in report.warnings:
